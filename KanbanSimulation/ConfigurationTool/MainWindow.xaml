@@ -5,8 +5,22 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConfigurationTool"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        
+        Title="Configuration Tool" Height="400" Width="600">
+    <Grid Margin="10">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DataGrid Name="ConfigGrid"
+                  AutoGenerateColumns="True"
+                  Grid.Row="0"/>
+
+        <Button Content="Save Changes"
+                Height="30"
+                Grid.Row="1"
+                Margin="0,10,0,0"
+                Click="SaveButton_Click"/>
     </Grid>
 </Window>
