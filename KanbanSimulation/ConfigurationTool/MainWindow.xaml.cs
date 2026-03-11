@@ -1,4 +1,16 @@
-﻿using System;
+﻿/*
+ * FILE			         : MainWindow.xaml.cs
+ * PROJECT		         : KanbanSimulation - Configuration Tool
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-11
+ * DESCRIPTION	         : The purpose of this class is to contain the main user interface
+ *                         logic for the Configuration Tool. The program loads configuration values
+ *                         from the database and displays them in a DataGrid where users can view and
+ *                         edit system settings.
+ */
+
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,6 +24,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using ConfigurationTool.Services;
 
 namespace ConfigurationTool
 {
@@ -20,9 +33,37 @@ namespace ConfigurationTool
     /// </summary>
     public partial class MainWindow : Window
     {
+        ConfigurationService service = new ConfigurationService();
+
         public MainWindow()
         {
             InitializeComponent();
+            LoadConfiguration();
+        }
+
+        /*
+        * FUNCTION	    : LoadConfiguration
+        * DESCRIPTION	: Retrieves configuration settings from the database and
+        *                 displays them inside the DataGrid on the user interface.
+        * PARAMETERS	: NONE
+        * RETURNS		: NONE
+        */
+        private void LoadConfiguration()
+        {
+            ConfigGrid.ItemsSource = service.GetConfiguration();
+        }
+
+        /*
+        * FUNCTION	    : SaveButton_Click
+        * DESCRIPTION	: Handles the save changes button click event. Will update 
+        *                 the configuration values stored in the database.
+        * PARAMETERS	: object sender - UI control that triggered the event
+        *                 Event data
+        * RETURNS		: NONE
+        */
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Save functionality coming next.");
         }
     }
 }
