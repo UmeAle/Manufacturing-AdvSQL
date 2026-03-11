@@ -40,7 +40,7 @@ namespace ConfigurationTool.Services
             {
                 conn.Open();
 
-                string query = "SELECT ConfigKey, Configvalue, DESCRIPTION FROM Configuration";
+                string query = "SELECT ConfigurationKey, ConfigurationValue, Description FROM Configuration";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -52,8 +52,8 @@ namespace ConfigurationTool.Services
                     //Create new configuration item from database row
                     configs.Add(new ConfigurationItem()
                     {
-                        ConfigKey = reader["ConfigKey"].ToString(),
-                        ConfigValue = reader["ConfigValue"].ToString(),
+                        ConfigurationKey = reader["ConfigurationKey"].ToString(),
+                        ConfigurationValue = reader["ConfigurationValue"].ToString(),
                         Description = reader["Description"].ToString()
                     });
                 }

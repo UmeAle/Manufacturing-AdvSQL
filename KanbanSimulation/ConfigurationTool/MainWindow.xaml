@@ -20,11 +20,11 @@
 
             <DataGrid.Columns>
                  <DataGridTextColumn Header="Config Key"
-                                Binding="{Binding ConfigKey}"
+                                Binding="{Binding ConfigurationKey}"
                                 IsReadOnly="True"/>
 
                  <DataGridTextColumn Header="Config Value"
-                     Binding="{Binding ConfigValue}"/>
+                     Binding="{Binding ConfigurationValue}"/>
 
                  <DataGridTextColumn Header="Description"
                      Binding="{Binding Description}"

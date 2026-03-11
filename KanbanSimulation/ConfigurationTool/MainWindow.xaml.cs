@@ -51,30 +51,30 @@ namespace ConfigurationTool
         */
         private void LoadConfiguration()
         {
-            //ConfigGrid.ItemsSource = service.GetConfiguration();
+            ConfigGrid.ItemsSource = service.GetConfiguration();
 
             //Temporary fake data for testing
-            ConfigGrid.ItemsSource = new List<ConfigurationItem>
-            {
-                new ConfigurationItem
-                {
-                    ConfigKey="HarnessCapacity",
-                    ConfigValue="55",
-                    Description="Harness bin capacity"
-                },
-                new ConfigurationItem
-                {
-                    ConfigKey="ReflectorCapacity",
-                    ConfigValue="35",
-                    Description="Reflector bin capacity"
-                },
-                new ConfigurationItem
-                {
-                    ConfigKey="SimulationSpeed",
-                    ConfigValue="1",
-                    Description="Simulation speed"
-                }
-            };
+            //ConfigGrid.ItemsSource = new List<ConfigurationItem>
+            //{
+            //    new ConfigurationItem
+            //    {
+            //        ConfigKey="HarnessCapacity",
+            //        ConfigValue="55",
+            //        Description="Harness bin capacity"
+            //    },
+            //    new ConfigurationItem
+            //    {
+            //        ConfigKey="ReflectorCapacity",
+            //        ConfigValue="35",
+            //        Description="Reflector bin capacity"
+            //    },
+            //    new ConfigurationItem
+            //    {
+            //        ConfigKey="SimulationSpeed",
+            //        ConfigValue="1",
+            //        Description="Simulation speed"
+            //    }
+            //};
         }
 
         /*
