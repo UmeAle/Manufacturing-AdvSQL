@@ -1,0 +1,129 @@
+-- CREATE DATABASE
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name='AssemblyFactoryDatabases')
+BEGIN
+CREATE DATABASE [AssemblyFactoryDatabases];
+END
+
+GO
+USE [AssemblyFactoryDatabases];
+
+-- EMPLOYEE TABLE
+GO
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Employee')
+BEGIN
+	CREATE TABLE [Employee] (
+		EmployeeID INT PRIMARY KEY,
+		[FirstName] VARCHAR(100) NOT NULL,
+		[LastName] VARCHAR(100) NOT NULL,
+		Role VARCHAR(20) NOT NULL CHECK (Role IN ('runner','assembler')),
+		ExperienceLevel VARCHAR(20) NOT NULL CHECK (ExperienceLevel IN ('new','experienced','super'))
+	)
+
+	CREATE INDEX idx_firstname_lastname ON Employee(Firstname, LastName)
+END
+
+-- PART TABLE
+GO 
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Part')
+BEGIN
+	CREATE TABLE [Part] (
+		PartID INT PRIMARY KEY,
+		[Name] VARCHAR(100) NOT NULL,
+		[Description] VARCHAR(255),
+		StartingBinCapacity INT NOT NULL
+	)
+
+	CREATE UNIQUE INDEX idx_partname ON Part(Name)
+END
+
+-- WORKSTATION TABLE
+GO
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Workstation')
+BEGIN
+	CREATE TABLE [Workstation] (
+		WorkstationID INT PRIMARY KEY,
+		StationCode VARCHAR(10) NOT NULL UNIQUE,
+		AssignedEmployeeID INT,
+
+		CONSTRAINT fk_workstation_employee FOREIGN KEY (AssignedEmployeeID) REFERENCES Employee(EmployeeID)
+	)
+END
+
+-- BIN TABLE
+GO
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Bin')
+BEGIN
+	CREATE TABLE [Bin] (
+		BinID INT PRIMARY KEY,
+		WorkstationID INT NOT NULL,
+		PartID INT NOT NULL,
+		CurrentCount INT NOT NULL,
+		MaxCapacity INT NOT NULL,
+		LowThreshold INT NOT NULL,
+		LastRestock DATETIME,
+
+		CONSTRAINT fk_bin_workstation FOREIGN KEY (WorkstationID) REFERENCES Workstation(WorkstationID),
+		CONSTRAINT fk_bin_part FOREIGN KEY (PartID) REFERENCES Part(PartID)
+	)
+
+	CREATE INDEX idx_binpart ON Bin(PartID)
+	CREATE UNIQUE INDEX idx_partperworkstation ON Bin(WorkstationID, PartID)
+END
+
+-- RESTOCK REQUEST TABLE
+GO
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='RestockRequest')
+BEGIN
+	CREATE TABLE [RestockRequest] (
+		RequestID INT PRIMARY KEY,
+		RunnerID INT,
+		BinID INT NOT NULL,
+		Status VARCHAR(10) NOT NULL CHECK (Status IN ('Processing', 'Completed')),
+		InitialAmount INT,
+		RefillAmount INT,
+		NewAmount INT,
+		RefilledAt DATETIME,
+		RequestedAt DATETIME NOT NULL,
+		CompletedAt DATETIME,
+		
+		CONSTRAINT fk_refill_runner FOREIGN KEY (RunnerID) REFERENCES Employee(EmployeeID),
+		CONSTRAINT fk_refill_bin FOREIGN KEY (BinID) REFERENCES Bin(BinID)
+	)
+
+	CREATE INDEX idx_restockbin ON RestockRequest(BinID)
+	CREATE INDEX idx_restockrunner ON RestockRequest(RunnerID)
+	CREATE INDEX idx_restockstatus ON RestockRequest(Status)
+END
+
+-- LAMP ASSEMBLY TABLE
+GO
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='LampAssembly')
+BEGIN
+	CREATE TABLE [LampAssembly] (
+		LampID INT PRIMARY KEY,
+		Status VARCHAR(20) NOT NULL CHECK (Status IN ('in_progress','completed_pass', 'completed_fail')),
+		AssemblingEmployeeID INT NOT NULL,
+		WorkstationID INT NOT NULL,
+		AssemblyDurationInSeconds INT,
+		AssemblyStartedAt DATETIME,
+		AssemblyCompletedAt DATETIME,
+
+		CONSTRAINT fk_assembly_employee FOREIGN KEY (AssemblingEmployeeID) REFERENCES Employee(EmployeeID),
+		CONSTRAINT fk_assembly_workstation FOREIGN KEY (WorkstationID) REFERENCES Workstation(WorkstationID)
+	)
+
+	CREATE INDEX idx_lamp_workstation ON LampAssembly(WorkstationID)
+	CREATE INDEX idx_lamp_employee ON LampAssembly(AssemblingEmployeeID)
+	CREATE INDEX idx_lamp_status ON LampAssembly(Status)
+END
+
+-- CONFIGURATION TABLE
+GO
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Configuration')
+BEGIN
+	CREATE TABLE [Configuration] (
+		ConfigurationKey VARCHAR(50) PRIMARY KEY,
+		ConfigurationValue VARCHAR(100) NOT NULL,
+		Description Varchar(255)
+	)
+END
