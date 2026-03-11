@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConfigurationTool"
         mc:Ignorable="d"
-        Title="Configuration Tool" Height="400" Width="600">
+        Title="Configuration Tool" Height="450" Width="800">
     <Grid Margin="10">
 
         <Grid.RowDefinitions>
@@ -15,6 +15,7 @@
 
         <DataGrid Name="ConfigGrid"
                   AutoGenerateColumns="True"
+                  ColumnWidth="*"
                   Grid.Row="0"/>
 
         <Button Content="Save Changes"
