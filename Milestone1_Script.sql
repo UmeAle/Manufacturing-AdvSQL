@@ -127,11 +127,3 @@ BEGIN
 		Description Varchar(255)
 	)
 END
-
-
-
---Testing------------------
-INSERT INTO Configuration VALUES
-('HarnessCapacity','55','Harness bin capacity'),
-('ReflectorCapacity','35','Reflector bin capacity'),
-('SimulationSpeed','1','Simulation speed');
