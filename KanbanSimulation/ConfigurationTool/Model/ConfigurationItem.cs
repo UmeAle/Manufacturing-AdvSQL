@@ -20,10 +20,10 @@ namespace ConfigurationTool.Model
     public class ConfigurationItem
     {
         //Name of the configuration parameter
-        public string ConfigKey { get; set; }
+        public string ConfigurationKey { get; set; }
 
         //Value assigned to the configuration parameter
-        public string ConfigValue { get; set; }
+        public string ConfigurationValue { get; set; }
 
         //Optional explanation of what the configuration parameters controls
         public string Description { get; set; }

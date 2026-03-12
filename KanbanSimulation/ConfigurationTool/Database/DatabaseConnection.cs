@@ -21,6 +21,6 @@ namespace ConfigurationTool.Database
     public static class DatabaseConnection
     {
         //Connection string used by SQL connections in the application
-        public static string ConnectionString = "Server=localhost;Database=KanbanDB;Trusted_Connection=True;";
+        public static string ConnectionString = "Server=localhost;Database=AssemblyFactoryDatabases;Trusted_Connection=True;";
     }
 }
