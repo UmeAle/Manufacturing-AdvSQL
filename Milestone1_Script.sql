@@ -127,3 +127,34 @@ BEGIN
 		Description Varchar(255)
 	)
 END
+
+-- TEST DATA FOR MILESTONE 2 SIMULATION
+
+-- EMPLOYEE
+INSERT INTO Employee VALUES  
+(1,'John','Smith','assembler','experienced');
+
+-- WORKSTATION
+INSERT INTO Workstation VALUES  
+(1,'WS1',1);
+
+-- PARTS
+INSERT INTO Part VALUES  
+(1,'Harness','Wiring harness',55),  
+(2,'Reflector','Reflector',35),  
+(3,'Housing','Housing',24),  
+(4,'Lens','Lens',40),  
+(5,'Bulb','Bulb',60),  
+(6,'Bezel','Bezel',75);
+
+-- BINS FOR WORKSTATION 1
+INSERT INTO Bin VALUES  
+(1,1,1,55,55,5,NULL),  
+(2,1,2,35,35,5,NULL),  
+(3,1,3,24,24,5,NULL),  
+(4,1,4,40,40,5,NULL),  
+(5,1,5,60,60,5,NULL),  
+(6,1,6,75,75,5,NULL);
+
+-- CHECK IF DATA EXISTS
+SELECT * FROM Bin;

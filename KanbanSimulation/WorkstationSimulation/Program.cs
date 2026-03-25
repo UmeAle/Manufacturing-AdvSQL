@@ -97,9 +97,9 @@ namespace WorkstationSimulation
             {
                 conn.Open();
 
-                string query = @"UPDATE bin_inventory
-                                 SET current_count = current_count - 1
-                                 WHERE workstation_id = @id";
+                string query = @"UPDATE Bin
+                                 SET CurrentCount = CurrentCount - 1
+                                 WHERE WorkstationID = @id";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -122,9 +122,9 @@ namespace WorkstationSimulation
             {
                 conn.Open();
 
-                string query = @"INSERT INTO lamp
-                                 (failed, assembling_employee, workstation_assembled_at, assembly_duration_seconds)
-                                 VALUES (0, 1, @ws, @time)";
+                string query = @"INSERT INTO LampAssembly
+                                 (Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
+                                 VALUES ('completed_pass', 1, @ws, @time, GETDATE(), GETDATE())";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -149,10 +149,10 @@ namespace WorkstationSimulation
             {
                 conn.Open();
 
-                string query = @"SELECT part_id, current_count
-                                 FROM bin_inventory
-                                 WHERE workstation_id = @id
-                                 AND current_count <= low_threshold";
+                string query = @"SELECT PartID, CurrentCount
+                                 FROM Bin
+                                 WHERE WorkstationID = @id
+                                 AND CurrentCount <= LowThreshold";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
