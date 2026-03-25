@@ -1,0 +1,177 @@
+﻿/*
+ * FILE			         : Program.cs
+ * PROJECT		         : KanbanSimulation - WorkstationSimulation
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-24
+ * DESCRIPTION	         : Simulates a workstation assembling fog lamps. The program connects
+ *                         to the AssemblyFactoryDatabases database and repeatedly simulates
+ *                         lamp production by consuming parts from bins, inserting lamp records
+ *                         and checking for low inventory levels.
+ */
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Data.SqlClient;
+using System.Threading;
+using System.Net;
+
+namespace WorkstationSimulation
+{
+    internal class Program
+    {
+        //Connects to the same database as configuration tool
+        public static string ConnectionString = "Server=localhost;Database=AssemblyFactoryDatabases;Trusted_Connection=True;";
+
+        //Constant Values
+        private const int WORKSTATION_ID = 1;
+        private const int ASSEMBLY_TIME_SECONDS = 60;
+        private const int MILLISECONDS_PER_SECOND = 1000;
+
+        static void Main(string[] args)
+        {
+            int workStationID = WORKSTATION_ID;
+
+            Console.WriteLine("Workstation Simulation Started\n");
+
+            //Loop simulating continuous production
+            while (true)
+            {
+                SimulateLampAssembly(workStationID);
+            }
+        }
+
+        /*
+        * FUNCTION	    : SimulateLampAssembly
+        * DESCRIPTION	: Simulates one complete lamp assembly cycle. 
+        *                 Uses parts from bins, inserts a lamp record
+        *                 and checks if inventory is low
+        * PARAMETERS	: int workStationID
+        * RETURNS		: NONE
+        */
+        static void SimulateLampAssembly(int workStationID)
+        {
+            int assemblyTime = GetAssemblyTime(workStationID);
+
+            Console.WriteLine($"Workstation {workStationID} assembling lamp...");
+
+            //Simulate Work Time (wait 60 seconds)
+            Thread.Sleep(assemblyTime * MILLISECONDS_PER_SECOND);
+
+            //Reuce parts from bins
+            UseParts(workStationID);
+
+            //Create lamp record in database
+            InsertLamp(workStationID, assemblyTime);
+
+            //Check if bins are below threshold
+            CheckLowInventory(workStationID);
+
+            Console.WriteLine("Lamp completed\n");
+        }
+
+        /*
+         * FUNCTION	    : GetAssemblyTime
+         * DESCRIPTION	: Return fixed assembly time for workstation simulation
+         * PARAMETERS	: int workStationID
+         * RETURNS		: int (seconds)
+         */
+        static int GetAssemblyTime(int workStationID)
+        {
+            //Each lamp takes 60 seconds
+            return ASSEMBLY_TIME_SECONDS;
+        }
+
+        /*
+        * FUNCTION	    : UseParts
+        * DESCRIPTION	: Reduces part quantities in bin_inventory table 
+        *                 after one lamp in assembled
+        * PARAMETERS	: int workStationID
+        * RETURNS		: NONE
+        */
+        static void UseParts(int workStationID)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
+            {
+                conn.Open();
+
+                string query = @"UPDATE bin_inventory
+                                 SET current_count = current_count - 1
+                                 WHERE workstation_id = @id";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+
+                //Parameter prevents SQl injection
+                cmd.Parameters.AddWithValue("@id", workStationID);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        /*
+        * FUNCTION	    : InsertLamp
+        * DESCRIPTION	: Inserts a completed lamp record into the lamp table
+        * PARAMETERS	: int workStationID and int time
+        * RETURNS		: NONE
+        */
+        static void InsertLamp(int workStationID, int time)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
+            {
+                conn.Open();
+
+                string query = @"INSERT INTO lamp
+                                 (failed, assembling_employee, workstation_assembled_at, assembly_duration_seconds)
+                                 VALUES (0, 1, @ws, @time)";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+
+                cmd.Parameters.AddWithValue("@ws", workStationID);
+                cmd.Parameters.AddWithValue("@time", time);
+
+                cmd.ExecuteNonQuery();
+            }
+
+        }
+
+        /*
+        * FUNCTION	    : CheckLowInventory
+        * DESCRIPTION	: Checks bin_inventory table for parts that are 
+        *                 below the low_threshold value and prints warning
+        * PARAMETERS	: int workStationID
+        * RETURNS		: NONE
+        */
+        static void CheckLowInventory(int workStationID)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
+            {
+                conn.Open();
+
+                string query = @"SELECT part_id, current_count
+                                 FROM bin_inventory
+                                 WHERE workstation_id = @id
+                                 AND current_count <= low_threshold";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+
+                cmd.Parameters.AddWithValue("@id", workStationID);
+                
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Console.WriteLine($"LOW PART: Part {reader["part_id"]} count = {reader["current_count"]}");
+
+                }
+            }
+
+        }
+
+
+    }
+}
+
+
+
