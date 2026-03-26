@@ -72,11 +72,11 @@ namespace WorkstationSimulation
                     string query = @"SELECT 
                                         ConfigurationValue
                                     FROM Configuration
-                                    WHERE ConfigurationKey = @configKey";
+                                    WHERE ConfigurationKey = @ConfigKey";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@configKey", configKey);
+                        cmd.Parameters.AddWithValue("@ConfigKey", configKey);
 
                         object result = cmd.ExecuteScalar();
 
