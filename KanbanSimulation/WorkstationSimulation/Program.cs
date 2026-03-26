@@ -25,6 +25,7 @@ namespace WorkstationSimulation
         //Connects to the same database as configuration tool
         public static string connectionString;
         private static Config config;
+        private static Input input;
 
         //Constant Values
         private const int WORKSTATION_ID = 1;
@@ -33,16 +34,19 @@ namespace WorkstationSimulation
 
         static void Main(string[] args)
         {
-            int workStationID = WORKSTATION_ID;
+            // int workStationID = WORKSTATION_ID;
             config = new Config();
+            input = new Input();
+
             connectionString = config.GetConnstring();
+            int workstationID = input.ChooseWorkstationID();
 
             Console.WriteLine("Workstation Simulation Started\n");
 
             //Loop simulating continuous production
             while (true)
             {
-                SimulateLampAssembly(workStationID);
+                SimulateLampAssembly(workstationID);
             }
         }
 
