@@ -20,7 +20,7 @@ namespace WorkstationSimulation
         * FUNCTION	    : ChooseWorkstationID
         * DESCRIPTION	: Asks the user to choose a workstation ID between 1 to 3.
         *                 
-        * RETURNS		: int workstationID     : The workstation chosen by the user
+        * RETURNS		: int workstationID  - The workstation chosen by the user
         */
         public int ChooseWorkstationID()
         {
@@ -60,7 +60,7 @@ namespace WorkstationSimulation
         * FUNCTION	    : GetOrderAmount
         * DESCRIPTION	: Asks the user for the amount of lamps to be created.
         *                 
-        * RETURNS		: int orderAmount       : The amount of lamps to be created
+        * RETURNS		: int orderAmount - The amount of lamps to be created
         */
         public int GetOrderAmount()
         {
@@ -71,19 +71,19 @@ namespace WorkstationSimulation
 
                 if (string.IsNullOrWhiteSpace(orderAmountString))
                 {
-                    Console.WriteLine("Please enter an input.");
+                    Console.WriteLine("\nERROR: Please enter an input.\n");
                     continue;
                 }
 
                 if (!int.TryParse(orderAmountString, out int orderAmount))
                 {
-                    Console.WriteLine("Please enter a valid number.");
+                    Console.WriteLine("\nERROR: Please enter a valid number.\n");
                     continue;
                 }
 
                 if (orderAmount < 0)
                 {
-                    Console.WriteLine("Please enter a positive number.");
+                    Console.WriteLine("\nERROR: Please enter an ID between 1 and 3.\n");
                     continue;
                 }
 
