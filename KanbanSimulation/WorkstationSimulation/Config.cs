@@ -26,7 +26,7 @@ namespace WorkstationSimulation
         */
         public string GetConnstring()
         {
-            string connString = ConfigurationManager.ConnectionStrings["connectionString"]?.ConnectionString;
+            string connString = ConfigurationManager.ConnectionStrings["AssemblyDatabaseConnection"]?.ConnectionString;
 
             if (string.IsNullOrEmpty(connString))
             {

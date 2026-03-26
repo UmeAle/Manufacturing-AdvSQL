@@ -207,6 +207,44 @@ namespace WorkstationSimulation
             }
         }
 
+        public int GetBinIDFromRestockRequest(string connectionString, int restockRequestID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"SELECT BinID
+                                     FROM RestockRequest
+                                     WHERE RequestID = @RequestID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@RequestID", restockRequestID);
+
+                        object result = cmd.ExecuteScalar();
+
+                        if (result == null || result == DBNull.Value)
+                        {
+                            throw new Exception("Failed to retrieve Bin ID from Restock Request ID.");
+                        }
+
+                        if (!int.TryParse(result.ToString(), out int binID))
+                        {
+                            throw new Exception($"Bin ID value '{result}' of Restock Request ID '{restockRequestID}' is not an integer.");
+                        }
+
+                        return binID;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to retrieve Bin ID for RequestID {restockRequestID}.", ex);
+            }
+        }
+
         /*
         * FUNCTION	    : CreateNewRestockRequest
         * DESCRIPTION	: Inserts a new restock request record into the database.
@@ -219,7 +257,7 @@ namespace WorkstationSimulation
         *                 
         * RETURNS		: NONE
         */
-        public void CreateNewRestockRequest(string connectionString, int runnerID, int binID, string status, int initialBinAmount, DateTime requestedAt)
+        public int CreateNewRestockRequest(string connectionString, int runnerID, int binID, string status, int initialBinAmount, DateTime requestedAt)
         {
             try
             {
@@ -228,9 +266,12 @@ namespace WorkstationSimulation
                     conn.Open();
 
                     string query = @"INSERT INTO 
-                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RefillAmount, NewAmount, RequestedAt)
+                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RequestedAt)
+                                     OUTPUT INSERTED.RequestID
                                      VALUES
-                                        (@RunnerID, @BinID, @Status, @InitialAmount, @RefillAmount, @NewAmount, @RequestedAt)";
+                                        (@RunnerID, @BinID, @Status, @InitialAmount, @RequestedAt)";
+
+                    // Getting the output from an insert query found here: https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql?view=sql-server-ver17
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
@@ -238,14 +279,21 @@ namespace WorkstationSimulation
                         cmd.Parameters.AddWithValue("@BinID", binID);
                         cmd.Parameters.AddWithValue("@Status", status);
                         cmd.Parameters.AddWithValue("@InitialAmount", initialBinAmount);
-                        cmd.Parameters.AddWithValue("@RequestAt", requestedAt);
+                        cmd.Parameters.AddWithValue("@RequestedAt", requestedAt);
 
-                        int rowsAffected = cmd.ExecuteNonQuery();
+                        object result = cmd.ExecuteScalar();
 
-                        if (rowsAffected != 1)
+                        if (result == null || result == DBNull.Value)
                         {
-                            throw new Exception("Restock request insert failed.");
+                            throw new Exception("Failed to retrieve RequestID after insert.");
                         }
+
+                        if (!int.TryParse(result.ToString(), out int restockRequestID))
+                        {
+                            throw new Exception($"Restock Request ID value '{result}' is not an integer.");
+                        }
+
+                        return restockRequestID;
                     }
                 }
             }
@@ -312,7 +360,7 @@ namespace WorkstationSimulation
         *                 
         * RETURNS		: NONE
         */
-        public void FinishRestockRequest(string connectionString, int binID, string status, int initialBinAmount, int refillAmount, DateTime completedAt)
+        public void FinishRestockRequest(string connectionString, int restockRequestID, string status, int initialBinAmount, int refillAmount, DateTime completedAt)
         {
             int newAmount = initialBinAmount + refillAmount;
 
@@ -323,29 +371,27 @@ namespace WorkstationSimulation
                     conn.Open();
 
                     string query = @"UPDATE RestockRequest 
-                                        SET RefilledAt = @RefilledAt,
-                                            CompletedAt = @CompletedAt, 
-                                            Status = @Status,
-                                            RefillAmount = @RefillAmount,
-                                            NewAmount = @NewAmount
-                                     WHERE
-                                        BinID = @BinID
-                                        AND Status = 'processing'";
+                                     SET RefilledAt = @RefilledAt,
+                                         Status = @Status,
+                                         RefillAmount = @RefillAmount,
+                                         NewAmount = @NewAmount,
+                                         CompletedAt = @CompletedAt
+                                     WHERE RequestID = @RequestID";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@RefilledAt", completedAt);
-                        cmd.Parameters.AddWithValue("@BinID", binID);
                         cmd.Parameters.AddWithValue("@Status", status);
                         cmd.Parameters.AddWithValue("@RefillAmount", refillAmount);
                         cmd.Parameters.AddWithValue("@NewAmount", newAmount);
                         cmd.Parameters.AddWithValue("@CompletedAt", completedAt);
+                        cmd.Parameters.AddWithValue("@RequestID", restockRequestID);
 
                         int rowsAffected = cmd.ExecuteNonQuery();
 
                         if (rowsAffected != 1)
                         {
-                            throw new Exception("Restock request update failed.");
+                            throw new Exception("More than 1 rows affected by restock request operation.");
                         }
                     }
                 }
@@ -479,7 +525,7 @@ namespace WorkstationSimulation
                 {
                     conn.Open();
 
-                    string query = @"SELECT COUNT(*)
+                    string query = @"SELECT BinID
                                      FROM Bin
                                      WHERE WorkstationID = @WorkstationID
                                      AND CurrentCount <= LowThreshold";

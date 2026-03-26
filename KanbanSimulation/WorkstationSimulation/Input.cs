@@ -66,7 +66,7 @@ namespace WorkstationSimulation
         {
             while (true)
             {
-                Console.Write("Please enter amount of lamps to create:");
+                Console.Write("Please enter amount of lamps to create: ");
                 string orderAmountString = Console.ReadLine();
 
                 if (string.IsNullOrWhiteSpace(orderAmountString))

@@ -38,7 +38,6 @@ namespace WorkstationSimulation
             connectionString = config.GetConnstring();
             int workstationID = input.ChooseWorkstationID();
             int orderAmount = input.GetOrderAmount();
-            int assemblyTime = config.GetConfigurationInt(connectionString, "AssemblyTimeBaseLine");
 
             Console.WriteLine("Workstation Simulation Started\n");
 

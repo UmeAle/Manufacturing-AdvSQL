@@ -26,7 +26,7 @@ namespace WorkstationSimulation
 
         private const int MILLISECONDS_PER_SECOND = 1000;
         private const int BASE_SUCCESS_RATE = 100;
-        private const int FIVE_SECONDS_IN_MILLISECONDS = 300000;
+        private const int FIVE_MINUTES_IN_MILLISECONDS = 300000;
 
         public SimulationService(Config config, Data data)
         {
@@ -57,7 +57,7 @@ namespace WorkstationSimulation
             {
                 Console.WriteLine($"Workstation {workstationID} assembling lamp...");
 
-                Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
+                // Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
 
 
                 data.UpdateParts(connectionString, workstationID);
@@ -69,9 +69,12 @@ namespace WorkstationSimulation
                 if (lowBins.Count > 0)
                 {
                     HandleRestockRequests(connectionString, workstationID, lowBins);
-                    break;
+                    lowBins.Clear();
+                    continue;
                 }
             }
+
+            Console.WriteLine($"\n\nOrder completed. Lamps assembled: {lampsAssembled}\n");
         }
 
         /*
@@ -87,28 +90,30 @@ namespace WorkstationSimulation
         private void HandleRestockRequests(string connectionString, int workstationID, List<int> lowBins)
         {
 
-            CreateRestockRequestForLowThresholdBins(connectionString, lowBins);
+            List<int> uncompletedRequestIDs = CreateRestockRequestForLowThresholdBins(connectionString, lowBins);
 
             while (true)
             {
-                Console.Write("A 5-minute timer is about to trigger for the refill cycle with the associated runner. Do you want to skip the refill period? (Y/N):");
+                Console.Write("\n\nA 5-minute timer is about to trigger for the refill cycle with the associated runner. Do you want to skip the refill period? (Y/N): ");
                 ConsoleKeyInfo keyinfo = Console.ReadKey();
                 string key = keyinfo.Key.ToString();
 
                 if (key.ToUpper() == "Y")
                 {
-                    RefillBinAndFinishRequest(connectionString, lowBins);
+                    Console.WriteLine("\n\nSkipping 5-minute refill period.\n");
+                    RefillBinAndFinishRequest(connectionString, uncompletedRequestIDs);
                     break;
                 }
                 else if (key.ToUpper() == "N")
                 {
-                    Thread.Sleep(FIVE_SECONDS_IN_MILLISECONDS);
-                    RefillBinAndFinishRequest(connectionString, lowBins);
+                    Console.WriteLine("\n\nTriggering 5-minute refill period.\n");
+                    Thread.Sleep(FIVE_MINUTES_IN_MILLISECONDS);
+                    RefillBinAndFinishRequest(connectionString, uncompletedRequestIDs);
                     break;
                 }
                 else
                 {
-                    Console.WriteLine("Please select Y or N to make a valid choice.");
+                    Console.WriteLine("\n\nPlease select Y or N to make a valid choice.\n");
                 }
             }
         }
@@ -122,16 +127,21 @@ namespace WorkstationSimulation
         *                 
         * RETURNS		: NONE
         */
-        private void CreateRestockRequestForLowThresholdBins(string connectionString, List<int> lowBins)
+        private List<int> CreateRestockRequestForLowThresholdBins(string connectionString, List<int> lowBins)
         {
+            List<int> restockRequestIDs = new List<int>();
+
             foreach (int binID in lowBins)
             {
                 int runnerID = data.GetRunnerID(connectionString);
                 int initialAmount = data.GetCurrentBinAmount(connectionString, binID);
-                int refillAmount = data.GetRefillAmount(connectionString, binID);
 
-                data.CreateNewRestockRequest(connectionString, runnerID, binID, "processing", initialAmount, DateTime.UtcNow);
+                int requestRestockID = data.CreateNewRestockRequest(connectionString, runnerID, binID, "processing", initialAmount, DateTime.UtcNow);
+
+                restockRequestIDs.Add(requestRestockID);
             }
+
+            return restockRequestIDs;
         }
 
         /*
@@ -142,15 +152,16 @@ namespace WorkstationSimulation
         *                 
         * RETURNS		: NONE
         */
-        private void RefillBinAndFinishRequest(string connectionString, List<int> lowBins)
+        private void RefillBinAndFinishRequest(string connectionString, List<int> processingRequestIDs)
         {
-            foreach (int binID in lowBins)
+            foreach (int restockRequestID in processingRequestIDs)
             {
+                int binID = data.GetBinIDFromRestockRequest(connectionString, restockRequestID);
                 int initialAmount = data.GetCurrentBinAmount(connectionString, binID);
                 int refillAmount = data.GetRefillAmount(connectionString, binID);
 
                 data.RefillBin(connectionString, binID, initialAmount, refillAmount);
-                data.FinishRestockRequest(connectionString, binID, "completed", initialAmount, refillAmount, DateTime.UtcNow);
+                data.FinishRestockRequest(connectionString, restockRequestID, "completed", initialAmount, refillAmount, DateTime.UtcNow);
             }
         }
 
@@ -214,10 +225,10 @@ namespace WorkstationSimulation
         {
             Random random = new Random();
 
-            decimal successRate = GetFailureRate(experienceLevel);
+            decimal failRate = GetFailureRate(experienceLevel);
             decimal successRoll = (decimal)random.NextDouble();
 
-            if (successRoll < successRate)
+            if (successRoll < failRate)
             {
                 return "completed_fail";
             }
