@@ -12,7 +12,7 @@ GO
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Employee')
 BEGIN
 	CREATE TABLE [Employee] (
-		EmployeeID INT PRIMARY KEY,
+		EmployeeID INT IDENTITY(1,1) PRIMARY KEY,
 		[FirstName] VARCHAR(100) NOT NULL,
 		[LastName] VARCHAR(100) NOT NULL,
 		Role VARCHAR(20) NOT NULL CHECK (Role IN ('runner','assembler')),
@@ -41,7 +41,7 @@ GO
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Workstation')
 BEGIN
 	CREATE TABLE [Workstation] (
-		WorkstationID INT PRIMARY KEY,
+		WorkstationID INT IDENTITY(1,1) PRIMARY KEY,
 		StationCode VARCHAR(10) NOT NULL UNIQUE,
 		AssignedEmployeeID INT,
 
@@ -54,7 +54,7 @@ GO
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Bin')
 BEGIN
 	CREATE TABLE [Bin] (
-		BinID INT PRIMARY KEY,
+		BinID INT IDENTITY(1,1) PRIMARY KEY,
 		WorkstationID INT NOT NULL,
 		PartID INT NOT NULL,
 		CurrentCount INT NOT NULL,
@@ -75,7 +75,7 @@ GO
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='RestockRequest')
 BEGIN
 	CREATE TABLE [RestockRequest] (
-		RequestID INT PRIMARY KEY,
+		RequestID INT IDENTITY(1,1) PRIMARY KEY,
 		RunnerID INT,
 		BinID INT NOT NULL,
 		Status VARCHAR(10) NOT NULL CHECK (Status IN ('Processing', 'Completed')),
@@ -100,7 +100,7 @@ GO
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='LampAssembly')
 BEGIN
 	CREATE TABLE [LampAssembly] (
-		LampID INT PRIMARY KEY,
+		LampID INT IDENTITY(1,1) PRIMARY KEY,
 		Status VARCHAR(20) NOT NULL CHECK (Status IN ('in_progress','completed_pass', 'completed_fail')),
 		AssemblingEmployeeID INT NOT NULL,
 		WorkstationID INT NOT NULL,
@@ -131,30 +131,73 @@ END
 -- TEST DATA FOR MILESTONE 2 SIMULATION
 
 -- EMPLOYEE
-INSERT INTO Employee VALUES  
-(1,'John','Smith','assembler','experienced');
+INSERT INTO Employee ([FirstName], [LastName], Role, ExperienceLevel) VALUES  
+('John','Smith','assembler','experienced'),
+('Jane','Doe','assembler','new'),
+('Eumee','Garcia','assembler','super'),
+('William','Bollard','assembler','new'),
+('John','Travolta','assembler','experienced'),
+('Jeff','Tieng','runner','experienced'),
+('Freddie','Mercury','assembler','experienced');
 
 -- WORKSTATION
-INSERT INTO Workstation VALUES  
-(1,'WS1',1);
+INSERT INTO Workstation (StationCode, AssignedEmployeeID) VALUES  
+('WS1',1),
+('WS2',3),
+('WS3',2),
+('WS4',4),
+('WS5',5);
 
 -- PARTS
-INSERT INTO Part VALUES  
-(1,'Harness','Wiring harness',55),  
-(2,'Reflector','Reflector',35),  
-(3,'Housing','Housing',24),  
-(4,'Lens','Lens',40),  
-(5,'Bulb','Bulb',60),  
-(6,'Bezel','Bezel',75);
+INSERT INTO Part ([Name], [Description], [StartingBinCapacity]) VALUES  
+('Harness','Wiring harness',55),  
+('Reflector','Reflector',35),  
+('Housing','Housing',24),  
+('Lens','Lens',40),  
+('Bulb','Bulb',60),  
+('Bezel','Bezel',75);
 
 -- BINS FOR WORKSTATION 1
-INSERT INTO Bin VALUES  
-(1,1,1,55,55,5,NULL),  
-(2,1,2,35,35,5,NULL),  
-(3,1,3,24,24,5,NULL),  
-(4,1,4,40,40,5,NULL),  
-(5,1,5,60,60,5,NULL),  
-(6,1,6,75,75,5,NULL);
+INSERT INTO Bin (WorkstationID, PartID, CurrentCount, MaxCapacity, LowThreshold, LastRestock) VALUES  
+-- WS1
+(1,1,55,55,5,NULL),
+(1,2,35,35,5,NULL),
+(1,3,24,24,5,NULL),
+(1,4,40,40,5,NULL),
+(1,5,60,60,5,NULL),
+(1,6,75,75,5,NULL),
+
+-- WS2
+(2,1,55,55,5,NULL),
+(2,2,35,35,5,NULL),
+(2,3,24,24,5,NULL),
+(2,4,40,40,5,NULL),
+(2,5,60,60,5,NULL),
+(2,6,75,75,5,NULL),
+
+-- WS3
+(3,1,55,55,5,NULL),
+(3,2,35,35,5,NULL),
+(3,3,24,24,5,NULL),
+(3,4,40,40,5,NULL),
+(3,5,60,60,5,NULL),
+(3,6,75,75,5,NULL),
+
+-- WS4
+(4,1,55,55,5,NULL),
+(4,2,35,35,5,NULL),
+(4,3,24,24,5,NULL),
+(4,4,40,40,5,NULL),
+(4,5,60,60,5,NULL),
+(4,6,75,75,5,NULL),
+
+-- WS5
+(5,1,55,55,5,NULL),
+(5,2,35,35,5,NULL),
+(5,3,24,24,5,NULL),
+(5,4,40,40,5,NULL),
+(5,5,60,60,5,NULL),
+(5,6,75,75,5,NULL);
 
 -- CHECK IF DATA EXISTS
 SELECT * FROM Bin;

@@ -51,7 +51,18 @@ namespace ConfigurationTool
         */
         private void LoadConfiguration()
         {
-            ConfigGrid.ItemsSource = service.GetConfiguration();
+            try
+            {
+                ConfigGrid.ItemsSource = service.GetConfiguration();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"ERROR: {ex.Message}",
+                    "Configuration Error",
+                    MessageBoxButton.OK);
+                Close();
+            }
 
             //Temporary fake data for testing
             //ConfigGrid.ItemsSource = new List<ConfigurationItem>

@@ -23,11 +23,11 @@ namespace WorkstationSimulation
     internal class Program
     {
         //Connects to the same database as configuration tool
-        public static string ConnectionString = "Server=localhost;Database=AssemblyFactoryDatabases;Trusted_Connection=True;";
+        public static string ConnectionString = "Server=JEP;Database=AssemblyFactoryDatabases;Trusted_Connection=True;";
 
         //Constant Values
         private const int WORKSTATION_ID = 1;
-        private const int ASSEMBLY_TIME_SECONDS = 60;
+        private const int ASSEMBLY_TIME_SECONDS = 1;
         private const int MILLISECONDS_PER_SECOND = 1000;
 
         static void Main(string[] args)
@@ -99,7 +99,8 @@ namespace WorkstationSimulation
 
                 string query = @"UPDATE Bin
                                  SET CurrentCount = CurrentCount - 1
-                                 WHERE WorkstationID = @id";
+                                 WHERE WorkstationID = @id
+                                 AND CurrentCount > 0";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -162,7 +163,7 @@ namespace WorkstationSimulation
 
                 while (reader.Read())
                 {
-                    Console.WriteLine($"LOW PART: Part {reader["part_id"]} count = {reader["current_count"]}");
+                    Console.WriteLine($"LOW PART: Part {reader["PartID"]} count = {reader["CurrentCount"]}");
 
                 }
             }

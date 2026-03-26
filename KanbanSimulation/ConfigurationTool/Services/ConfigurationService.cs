@@ -42,29 +42,33 @@ namespace ConfigurationTool.Services
 
                 string query = "SELECT ConfigurationKey, ConfigurationValue, Description FROM Configuration";
 
-                SqlCommand cmd = new SqlCommand(query, conn);
-
-                //Execite query and read results
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    //Create new configuration item from database row
-                    configs.Add(new ConfigurationItem()
+
+                    //Execite query and read results
+                    using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        ConfigurationKey = reader["ConfigurationKey"].ToString(),
-                        ConfigurationValue = reader["ConfigurationValue"].ToString(),
-                        Description = reader["Description"].ToString()
-                    });
+
+                        while (reader.Read())
+                        {
+                            //Create new configuration item from database row
+                            configs.Add(new ConfigurationItem
+                            {
+                                ConfigurationKey = reader["ConfigurationKey"].ToString(),
+                                ConfigurationValue = reader["ConfigurationValue"].ToString(),
+                                Description = reader["Description"].ToString()
+                            });
+                        }
+                    }
                 }
             }
 
             //Return list of config values
             return configs;
         }
-           
+
     }
 }
 
-        
+
 
