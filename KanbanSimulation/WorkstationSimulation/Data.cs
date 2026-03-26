@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,6 +10,7 @@ namespace WorkstationSimulation
 {
     internal class Data
     {
+        private const int PRESET_BIN_AMOUNT = 6;
         public string GetWorkerExperience(string connectionString, int workstationID)
         {
             try
@@ -40,13 +41,50 @@ namespace WorkstationSimulation
                             throw new Exception($"Experience for level for employee assigned to Workstation ID '{workstationID}' is not a valid string.");
                         }
 
-                        return result.ToString();
+                        return experienceLevel;
                     }
                 }
             }
             catch (Exception ex)
             {
                 throw new Exception("Failed to get worker experience level.", ex);
+            }
+        }
+
+        public int GetEmployeeIDFromWorkstation(string connectionString, int workstationID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"SELECT AssignedEmployeeID
+                                     FROM Workstation
+                                     WHERE WorkstationID = @WorkstationID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+                        object result = cmd.ExecuteScalar();
+
+                        if (result == null || result == DBNull.Value)
+                        {
+                            throw new Exception($"No assigned employee found for workstation ID '{workstationID}'.");
+                        }
+
+                        if (!int.TryParse(result.ToString(), out int employeeID))
+                        {
+                            throw new Exception($"Workstation ID '{workstationID}' employee ID is not an integer.");
+                        }
+
+                        return employeeID;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to get Employee ID from Workstation ID '{workstationID}'.", ex);
             }
         }
 
@@ -72,7 +110,7 @@ namespace WorkstationSimulation
 
                         if (availableBins < 6)
                         {
-                            throw new Exception($"Workstation ID '{workstationID} does not have enough parts to assemble a lamp.");
+                            throw new Exception($"Workstation ID '{workstationID}' does not have enough parts to assemble a lamp.");
                         }
                     }
 
@@ -88,7 +126,7 @@ namespace WorkstationSimulation
 
                         int rowsAffected = cmd.ExecuteNonQuery();
 
-                        if (rowsAffected != 6)
+                        if (rowsAffected != PRESET_BIN_AMOUNT)
                         {
                             throw new Exception($"Expected to update 6 bins for Workstation ID '{workstationID}'; Only {rowsAffected} rows updated.");
                         }

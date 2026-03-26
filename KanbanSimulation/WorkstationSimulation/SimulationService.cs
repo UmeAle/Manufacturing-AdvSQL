@@ -15,6 +15,7 @@ namespace WorkstationSimulation
         private Data data;
 
         private const int MILLISECONDS_PER_SECOND = 1000;
+        private const int BASE_SUCCESS_RATE = 100;
 
         public SimulationService(Config config, Data data)
         {
@@ -26,7 +27,9 @@ namespace WorkstationSimulation
         {
             bool lowAlert;
 
-            int workerAssemblyTime = GetAssemblyTime(connectionString, workstationID);
+            string employeeExperienceLevel = data.GetWorkerExperience(connectionString, workstationID);
+
+            int workerAssemblyTime = GetAssemblyTime(connectionString, workstationID, employeeExperienceLevel);
 
             Console.WriteLine($"Workstation {workstationID} assembling lamp...");
 
@@ -45,35 +48,57 @@ namespace WorkstationSimulation
             }
         }
 
-        private int GetAssemblyTime(string connectionString, int workstationID)
+        private int GetAssemblyTime(string connectionString, int workstationID, string experienceLevel)
         {
             int assemblyTimeBaseline = config.GetConfigurationInt(connectionString, "AssemblyTimeBaseline");
 
-            string employeeExperienceLevel = data.GetWorkerExperience(connectionString, workstationID);
 
-            decimal multiplier = GetTimeMultiplier(connectionString, employeeExperienceLevel);
+            decimal multiplier = GetTimeMultiplier(connectionString, experienceLevel);
 
             int finalAssemblyTime = CalculateAssemblyTime(assemblyTimeBaseline, multiplier);
 
             return finalAssemblyTime;
         }
 
-        private decimal GetDefectRate(string experienceLevel)
+        private bool CreateLamp(string connectionString, int workstationID, int assemblyTime, string experienceLevel)
+        {
+            string lampStatus = CreateLampStatus(experienceLevel);
+            int employeeID = data.GetEmployeeIDFromWorkstation(connectionString, workstationID);
+
+
+        }
+
+        private string CreateLampStatus(string experienceLevel)
+        {
+            Random random = new Random();
+
+            decimal successRate = GetFailureRate(experienceLevel);
+            decimal successRoll = (decimal)random.NextDouble();
+
+            if (successRoll < successRate)
+            {
+                return "completed_fail";
+            }
+
+            return "completed_pass";
+        }
+
+        private decimal GetFailureRate(string experienceLevel)
         {
             decimal defectRate;
 
             switch (experienceLevel)
             {
                 case "new":
-                    defectRate = 0.85M;
+                    defectRate = 0.0085M;
                     break;
 
                 case "experienced":
-                    defectRate = 0.50M;
+                    defectRate = 0.0050M;
                     break;
 
                 case "super":
-                    defectRate = 0.15M;
+                    defectRate = 0.0015M;
                     break;
 
                 default:

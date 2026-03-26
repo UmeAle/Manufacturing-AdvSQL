@@ -27,14 +27,8 @@ namespace WorkstationSimulation
         private static Config config;
         private static Input input;
 
-        //Constant Values
-        private const int WORKSTATION_ID = 1;
-        private const int ASSEMBLY_TIME_SECONDS = 1;
-        private const int MILLISECONDS_PER_SECOND = 1000;
-
         static void Main(string[] args)
         {
-            // int workStationID = WORKSTATION_ID;
             config = new Config();
             input = new Input();
 
