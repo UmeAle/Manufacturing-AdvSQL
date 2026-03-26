@@ -43,9 +43,22 @@ namespace WorkstationSimulation
 
                 if (lowBins.Count > 0)
                 {
-
+                    
                     break;
                 }
+            }
+        }
+
+        private void CreateRestockRequestForLowThresholdBins(string connectionString, int workstationID, List<int> lowBins) 
+        {
+            foreach(int binID in lowBins)
+            {
+                int runnerID = data.GetRunnerID(connectionString);
+                int initialAmount = data.GetCurrentBinAmount(connectionString, binID);
+                int refillAmount = data.GetRefillAmount(connectionString, binID);
+                int maxBinCapacity = data.GetMaxBinCapacity(connectionString, binID);
+
+                data.CreateNewRestockRequest(connectionString, runnerID, binID, "processing", initialAmount, refillAmount, maxBinCapacity, DateTime.UtcNow);
             }
         }
 

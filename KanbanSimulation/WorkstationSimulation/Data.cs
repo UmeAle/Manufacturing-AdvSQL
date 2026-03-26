@@ -22,7 +22,7 @@ namespace WorkstationSimulation
                     string query = @"SELECT e.ExperienceLevel
                                      FROM Workstation w
                                      INNER JOIN Employee e
-                                     ON w.AssignedEmployeeID = e.EmployeeID
+                                        ON w.AssignedEmployeeID = e.EmployeeID
                                      WHERE w.WorkstationID = @WorkstationID";
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
@@ -50,6 +50,84 @@ namespace WorkstationSimulation
                 throw new Exception("Failed to get worker experience level.", ex);
             }
         }
+
+        public int GetCurrentBinAmount(string connectionString, int binID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"SELECT CurrentCount 
+                                     FROM Bin 
+                                     WHERE BinID = @BinID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@BinID", binID);
+
+                        object result = cmd.ExecuteScalar();
+
+                        if (result == null || result == DBNull.Value)
+                        {
+                            throw new Exception($"No current part count for Bin ID '{binID}'.");
+                        }
+
+                        if (!int.TryParse(result.ToString(), out int currentPartCount))
+                        {
+                            throw new Exception($"Bin ID current part count '{result}' is not an integer.");
+                        }
+
+                        return currentPartCount;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to get current part count for Bin ID '{binID}'.", ex);
+            }
+        }
+
+        public int GetRefillAmount(string connectionString, int binID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"SELECT p.StartingBinCapacity 
+                                     FROM Bin b
+                                     INNER JOIN Part p
+                                        ON b.PartID = p.PartID
+                                     WHERE BinID = @BinID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@BinID", binID);
+
+                        object result = cmd.ExecuteScalar();
+
+                        if (result == null || result == DBNull.Value)
+                        {
+                            throw new Exception($"No starting bin capacity for Bin ID '{binID}'.");
+                        }
+
+                        if (!int.TryParse(result.ToString(), out int startingCapacity))
+                        {
+                            throw new Exception($"Bin ID starting capacity '{result}' is not an integer.");
+                        }
+
+                        return startingCapacity;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to get refill amount for Bin ID '{binID}'.", ex);
+            }
+        } 
 
         public int GetRunnerID(string connectionString)
         {
@@ -88,7 +166,7 @@ namespace WorkstationSimulation
             }
         }
 
-        public void CreateNewRestockRequest(string connectionString, int runnerID, int binID, string status, int initialBinAmount)
+        public int GetMaxBinCapacity(string connectionString, int binID)
         {
             try
             {
@@ -96,20 +174,80 @@ namespace WorkstationSimulation
                 {
                     conn.Open();
 
-                    string query = @"INSERT INTO 
-                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RefillAmount, NewAmount, RefilledAt, RequestAt, CompletedAt)
-                                     VALUES
-                                        ()";
+                    string query = @"SELECT MaxCapacity 
+                                     FROM Bin
+                                     WHERE Bin = @BinID";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                       
+                        cmd.Parameters.AddWithValue("@BinID", binID);
+
+                        object result = cmd.ExecuteScalar();
+
+                        if (result == null || result == DBNull.Value)
+                        {
+                            throw new Exception($"No Bin found with Bin ID '{binID}'.");
+                        }
+
+                        if (!int.TryParse(result.ToString(), out int runnerID))
+                        {
+                            throw new Exception($"Bin ID '{binID}' max capacity value '{result}' is not an integer.");
+                        }
+
+                        return runnerID;
                     }
                 }
             }
             catch (Exception ex)
             {
-                throw new Exception($"Failed to get Employee ID from Workstation ID '{workstationID}'.", ex);
+                throw new Exception($"Failed to max capacity for Bin ID '{binID}'.", ex);
+            }
+        }
+
+        public void CreateNewRestockRequest(string connectionString, int runnerID, int binID, string status, int initialBinAmount, int refillAmount, int maxBinCapacity, DateTime requestedAt)
+        {
+            DateTime refilledAt = DateTime.UtcNow;
+            int newAmount = initialBinAmount + refillAmount;
+
+            if (newAmount > maxBinCapacity)
+            {
+                newAmount = maxBinCapacity;
+            }
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"INSERT INTO 
+                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RefillAmount, NewAmount, RefilledAt, RequestedAt)
+                                     VALUES
+                                        (@RunnerID, @BinID, @Status, @InitialAmount, @RefillAmount, @NewAmount, @RefilledAt, @RequestedAt)";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@RunnerID", runnerID);
+                        cmd.Parameters.AddWithValue("@BinID", binID);
+                        cmd.Parameters.AddWithValue("@Status", status);
+                        cmd.Parameters.AddWithValue("@InitialAmount", initialBinAmount);
+                        cmd.Parameters.AddWithValue("@RefillAmount", refillAmount);
+                        cmd.Parameters.AddWithValue("@NewAmount", newAmount);
+                        cmd.Parameters.AddWithValue("@RefilledAt", refilledAt);
+                        cmd.Parameters.AddWithValue("@RequestAt", requestedAt);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+
+                        if (rowsAffected != 1)
+                        {
+                            throw new Exception("Restock request insert failed.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to create new restock request record.", ex);
             }
         }
 
