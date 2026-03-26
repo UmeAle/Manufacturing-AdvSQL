@@ -23,7 +23,8 @@ namespace WorkstationSimulation
     internal class Program
     {
         //Connects to the same database as configuration tool
-        public static string ConnectionString = "Server=JEP;Database=AssemblyFactoryDatabases;Trusted_Connection=True;";
+        public static string connectionString;
+        private static Config config;
 
         //Constant Values
         private const int WORKSTATION_ID = 1;
@@ -33,6 +34,8 @@ namespace WorkstationSimulation
         static void Main(string[] args)
         {
             int workStationID = WORKSTATION_ID;
+            config = new Config();
+            connectionString = config.GetConnstring();
 
             Console.WriteLine("Workstation Simulation Started\n");
 

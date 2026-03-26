@@ -1,11 +1,11 @@
 -- CREATE DATABASE
-IF NOT EXISTS (SELECT * FROM sys.databases WHERE name='AssemblyFactoryDatabases')
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name='AssemblyFactoryDatabase')
 BEGIN
-CREATE DATABASE [AssemblyFactoryDatabases];
+CREATE DATABASE [AssemblyFactoryDatabase];
 END
 
 GO
-USE [AssemblyFactoryDatabases];
+USE [AssemblyFactoryDatabase];
 
 -- EMPLOYEE TABLE
 GO
@@ -122,21 +122,30 @@ GO
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Configuration')
 BEGIN
 	CREATE TABLE [Configuration] (
-		ConfigurationKey VARCHAR(50) PRIMARY KEY,
+		ConfigurationKey VARCHAR(100) PRIMARY KEY,
 		ConfigurationValue VARCHAR(100) NOT NULL,
 		Description Varchar(255)
 	)
 END
 
+-- TEST CONFIGURATION SETTINGS
+INSERT INTO Configuration VALUES 
+('ExperiencedAssemblyTime', '60');
+
 -- TEST DATA FOR MILESTONE 2 SIMULATION
 
 -- EMPLOYEE
 INSERT INTO Employee ([FirstName], [LastName], Role, ExperienceLevel) VALUES  
-('John','Smith','assembler','experienced');
+('John','Smith','assembler','experienced'),
+('Jane','Doe','assembler','new'),
+('William','Bollard','assembler','super'),
+('Bruce','Wayne','runner','experienced');
 
 -- WORKSTATION
 INSERT INTO Workstation (StationCode, AssignedEmployeeID) VALUES  
-('WS1',1);
+('WS1',1),
+('WS2',2),
+('WS3',3);
 
 -- PARTS
 INSERT INTO Part VALUES  
@@ -155,7 +164,23 @@ INSERT INTO Bin (WorkstationID, PartID, CurrentCount, MaxCapacity, LowThreshold,
 (1,3,24,24,5,NULL),
 (1,4,40,40,5,NULL),
 (1,5,60,60,5,NULL),
-(1,6,75,75,5,NULL);
+(1,6,75,75,5,NULL),
+
+-- WS2
+(2,1,55,55,5,NULL),
+(2,2,35,35,5,NULL),
+(2,3,24,24,5,NULL),
+(2,4,40,40,5,NULL),
+(2,5,60,60,5,NULL),
+(2,6,75,75,5,NULL),
+
+-- WS3
+(3,1,55,55,5,NULL),
+(3,2,35,35,5,NULL),
+(3,3,24,24,5,NULL),
+(3,4,40,40,5,NULL),
+(3,5,60,60,5,NULL),
+(3,6,75,75,5,NULL);
 
 -- CHECK IF DATA EXISTS
 SELECT 
