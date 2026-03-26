@@ -196,3 +196,64 @@ SELECT
 FROM Bin b
 INNER JOIN Part p ON b.PartID = p.PartID
 ORDER BY b.WorkstationID, b.PartID;
+
+-- STORED PROCEDURES
+GO
+CREATE PROCEDURE sp_CreateRestockRequest
+	@RunnerID INT,
+	@BinID INT,
+	@Status VARCHAR(10),
+	@InitialAmount INT,
+	@RequestedAt DATETIME
+AS
+BEGIN
+	INSERT INTO RestockRequest (RunnerID, BinID, Status, InitialAmount, RequestedAt)
+	OUTPUT INSERTED.RequestID
+	VALUES
+		(@RunnerID, @BinID, @Status, @InitialAmount, @RequestedAt);
+END
+
+GO
+CREATE PROCEDURE sp_FinishRestockRequest
+    @RequestID INT,
+    @Status VARCHAR(20),
+    @RefilledAt DATETIME2,
+    @RefillAmount INT,
+    @NewAmount INT,
+    @CompletedAt DATETIME2
+AS
+BEGIN
+    UPDATE RestockRequest
+		SET RefilledAt = @RefilledAt,
+			Status = @Status,
+			RefillAmount = @RefillAmount,
+			NewAmount = @NewAmount,
+			CompletedAt = @CompletedAt
+		WHERE RequestID = @RequestID;
+END
+
+GO
+CREATE PROCEDURE sp_RefillBin
+    @BinID INT,
+    @NewAmount INT,
+    @LastRestock DATETIME2
+AS
+BEGIN
+    UPDATE Bin
+		SET CurrentCount = @NewAmount,
+			LastRestock = @LastRestock
+		WHERE BinID = @BinID;
+END
+
+GO
+CREATE PROCEDURE sp_UpdateParts
+    @BinID INT
+AS
+BEGIN
+    UPDATE Bin
+		SET CurrentCount = CurrentCount - 1
+		WHERE BinID = @BinID;
+END
+
+SELECT * FROM LampAssembly;
+SELECT * FROM RestockRequest;

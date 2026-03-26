@@ -207,6 +207,14 @@ namespace WorkstationSimulation
             }
         }
 
+        /*
+        * FUNCTION	    : GetBinIDFromRestockRequest
+        * DESCRIPTION	: Gets the bin ID through the use of a restock request ID.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int restockRequestID      : Used to get the bin associated with request
+        *                 
+        * RETURNS		: int binID                 : The bin used in the restock
+        */
         public int GetBinIDFromRestockRequest(string connectionString, int restockRequestID)
         {
             try
