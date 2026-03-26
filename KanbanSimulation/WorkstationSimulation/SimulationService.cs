@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace WorkstationSimulation
@@ -12,6 +14,8 @@ namespace WorkstationSimulation
         private Config config;
         private Data data;
 
+        private const int MILLISECONDS_PER_SECOND = 1000;
+
         public SimulationService(Config config, Data data)
         {
             this.config = config;
@@ -20,7 +24,25 @@ namespace WorkstationSimulation
 
         public void SimulateLampAssembly(string connectionString, int workstationID)
         {
+            bool lowAlert;
+
             int workerAssemblyTime = GetAssemblyTime(connectionString, workstationID);
+
+            Console.WriteLine($"Workstation {workstationID} assembling lamp...");
+
+            Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
+
+            while (true)
+            {
+                data.UpdateParts(connectionString, workstationID);
+                lowAlert = data.HasLowInventory(connectionString, workstationID);
+
+                if (lowAlert)
+                {
+
+                    break;
+                }
+            }
         }
 
         private int GetAssemblyTime(string connectionString, int workstationID)
@@ -36,7 +58,32 @@ namespace WorkstationSimulation
             return finalAssemblyTime;
         }
 
-        private decimal GetTimeMultiplier(string connectionString, string experienceLevel) 
+        private decimal GetDefectRate(string experienceLevel)
+        {
+            decimal defectRate;
+
+            switch (experienceLevel)
+            {
+                case "new":
+                    defectRate = 0.85M;
+                    break;
+
+                case "experienced":
+                    defectRate = 0.50M;
+                    break;
+
+                case "super":
+                    defectRate = 0.15M;
+                    break;
+
+                default:
+                    throw new Exception("No employee experience detected.");
+            }
+
+            return defectRate;
+        }
+
+        private decimal GetTimeMultiplier(string connectionString, string experienceLevel)
         {
             string configKey;
 

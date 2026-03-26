@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
@@ -46,6 +47,85 @@ namespace WorkstationSimulation
             catch (Exception ex)
             {
                 throw new Exception("Failed to get worker experience level.", ex);
+            }
+        }
+
+        public void UpdateParts(string connectionString, int workstationID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Query to check if the workstation has the right amount of parts bins
+                    string binQuery = @"SELECT COUNT(*)
+                                        FROM Bin
+                                        WHERE WorkstationID = @WorkstationID
+                                        AND CurrentCount > 0";
+
+                    using (SqlCommand cmd = new SqlCommand(binQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+
+                        int availableBins = (int)cmd.ExecuteScalar();
+
+                        if (availableBins < 6)
+                        {
+                            throw new Exception($"Workstation ID '{workstationID} does not have enough parts to assemble a lamp.");
+                        }
+                    }
+
+                    // Query to update the workstation bins
+                    string updateQuery = @"UPDATE Bin
+                                          SET CurrentCount = CurrentCount - 1
+                                          WHERE WorkstationID = @WorkstationID
+                                          AND CurrentCount > 0";
+
+                    using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+
+                        if (rowsAffected != 6)
+                        {
+                            throw new Exception($"Expected to update 6 bins for Workstation ID '{workstationID}'; Only {rowsAffected} rows updated.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error updating parts.", ex);
+            }
+        }
+
+        public bool HasLowInventory(string connectionString, int workstationID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"SELECT COUNT(*)
+                                     FROM Bin
+                                     WHERE WorkstationID = @WorkstationID
+                                     AND CurrentCount <= LowThreshold";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+
+                        int count = (int)cmd.ExecuteScalar();
+                        return count > 0;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Failed to check low inventory.", ex);
             }
         }
     }
