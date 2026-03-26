@@ -30,7 +30,7 @@ namespace WorkstationSimulation
 
                         if (result == null || result == DBNull.Value)
                         {
-                            throw new Exception($"Workstation ID '{workstationID}' not found.");
+                            throw new Exception($"Workstation ID '{workstationID}' employee experience level not found.");
                         }
 
                         string experienceLevel = result.ToString();
@@ -126,6 +126,42 @@ namespace WorkstationSimulation
             catch (Exception ex)
             {
                 throw new Exception("Failed to check low inventory.", ex);
+            }
+        }
+
+        public bool InsertNewLamp(string connectionString, int employeeID, int workstationID, string status, int assemblyDuration)
+        {
+            DateTime completedAt = DateTime.UtcNow;
+            DateTime startedAt = completedAt.AddSeconds(-assemblyDuration);
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"INSERT INTO 
+                                        LampAssembly (Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
+                                     VALUES
+                                        (@Status, @EmployeeID, @WorkstationID, @AssemblyDuration, @StartedAt, @CompletedAt)";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Status", status);
+                        cmd.Parameters.AddWithValue("@EmployeeID", employeeID);
+                        cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+                        cmd.Parameters.AddWithValue("@AssemblyDuration", assemblyDuration);
+                        cmd.Parameters.AddWithValue("@StartedAt", startedAt);
+                        cmd.Parameters.AddWithValue("@CompletedAt", completedAt);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+
+                        return rowsAffected == 1;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Failed to insert new lamp assembly record.", ex);
             }
         }
     }
