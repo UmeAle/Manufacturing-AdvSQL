@@ -26,153 +26,26 @@ namespace WorkstationSimulation
         public static string connectionString;
         private static Config config;
         private static Input input;
+        private static Data data;
+        private static SimulationService simulation;
 
         static void Main(string[] args)
         {
             config = new Config();
+            data = new Data();
             input = new Input();
 
             connectionString = config.GetConnstring();
             int workstationID = input.ChooseWorkstationID();
+            int orderAmount = input.GetOrderAmount();
             int assemblyTime = config.GetConfigurationInt(connectionString, "AssemblyTimeBaseLine");
 
             Console.WriteLine("Workstation Simulation Started\n");
 
-            //Loop simulating continuous production
-            while (true)
-            {
-                SimulateLampAssembly(workstationID);
-            }
+            simulation = new SimulationService(config, data);
+
+            simulation.SimulateLampAssembly(connectionString, workstationID, orderAmount);
         }
-
-        /*
-        * FUNCTION	    : SimulateLampAssembly
-        * DESCRIPTION	: Simulates one complete lamp assembly cycle. 
-        *                 Uses parts from bins, inserts a lamp record
-        *                 and checks if inventory is low
-        * PARAMETERS	: int workStationID
-        * RETURNS		: NONE
-        */
-        static void SimulateLampAssembly(int workStationID)
-        {
-            int assemblyTime = GetAssemblyTime(workStationID);
-
-            Console.WriteLine($"Workstation {workStationID} assembling lamp...");
-
-            //Simulate Work Time (wait 60 seconds)
-            Thread.Sleep(assemblyTime * MILLISECONDS_PER_SECOND);
-
-            //Reuce parts from bins
-            UseParts(workStationID);
-
-            //Create lamp record in database
-            InsertLamp(workStationID, assemblyTime);
-
-            //Check if bins are below threshold
-            CheckLowInventory(workStationID);
-
-            Console.WriteLine("Lamp completed\n");
-        }
-
-        /*
-         * FUNCTION	    : GetAssemblyTime
-         * DESCRIPTION	: Return fixed assembly time for workstation simulation
-         * PARAMETERS	: int workStationID
-         * RETURNS		: int (seconds)
-         */
-        static int GetAssemblyTime(int workStationID)
-        {
-            //Each lamp takes 60 seconds
-            return ASSEMBLY_TIME_SECONDS;
-        }
-
-        /*
-        * FUNCTION	    : UseParts
-        * DESCRIPTION	: Reduces part quantities in bin_inventory table 
-        *                 after one lamp in assembled
-        * PARAMETERS	: int workStationID
-        * RETURNS		: NONE
-        */
-        static void UseParts(int workStationID)
-        {
-            using (SqlConnection conn = new SqlConnection(ConnectionString))
-            {
-                conn.Open();
-
-                string query = @"UPDATE Bin
-                                 SET CurrentCount = CurrentCount - 1
-                                 WHERE WorkstationID = @id
-                                 AND CurrentCount > 0";
-
-                SqlCommand cmd = new SqlCommand(query, conn);
-
-                //Parameter prevents SQl injection
-                cmd.Parameters.AddWithValue("@id", workStationID);
-
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        /*
-        * FUNCTION	    : InsertLamp
-        * DESCRIPTION	: Inserts a completed lamp record into the lamp table
-        * PARAMETERS	: int workStationID and int time
-        * RETURNS		: NONE
-        */
-        static void InsertLamp(int workStationID, int time)
-        {
-            using (SqlConnection conn = new SqlConnection(ConnectionString))
-            {
-                conn.Open();
-
-                string query = @"INSERT INTO LampAssembly
-                                 (Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
-                                 VALUES ('completed_pass', 1, @ws, @time, GETDATE(), GETDATE())";
-
-                SqlCommand cmd = new SqlCommand(query, conn);
-
-                cmd.Parameters.AddWithValue("@ws", workStationID);
-                cmd.Parameters.AddWithValue("@time", time);
-
-                cmd.ExecuteNonQuery();
-            }
-
-        }
-
-        /*
-        * FUNCTION	    : CheckLowInventory
-        * DESCRIPTION	: Checks bin_inventory table for parts that are 
-        *                 below the low_threshold value and prints warning
-        * PARAMETERS	: int workStationID
-        * RETURNS		: NONE
-        */
-        static void CheckLowInventory(int workStationID)
-        {
-            using (SqlConnection conn = new SqlConnection(ConnectionString))
-            {
-                conn.Open();
-
-                string query = @"SELECT PartID, CurrentCount
-                                 FROM Bin
-                                 WHERE WorkstationID = @id
-                                 AND CurrentCount <= LowThreshold";
-
-                SqlCommand cmd = new SqlCommand(query, conn);
-
-                cmd.Parameters.AddWithValue("@id", workStationID);
-                
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    Console.WriteLine($"LOW PART: Part {reader["PartID"]} count = {reader["CurrentCount"]}");
-
-                }
-            }
-
-        }
-
-
     }
 }
 

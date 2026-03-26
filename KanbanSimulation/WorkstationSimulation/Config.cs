@@ -1,4 +1,12 @@
-﻿using System;
+﻿/*
+ * FILE			         : Config.cs
+ * PROJECT		         : KanbanSimulation - WorkstationSimulation
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-24
+ * DESCRIPTION	         : Contains the methods that parse configuration values from the database and configuration file.
+ */
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,6 +18,12 @@ namespace WorkstationSimulation
 {
     internal class Config
     {
+        /*
+        * FUNCTION	    : GetConnstring
+        * DESCRIPTION	: Gets the connection string from the configuration file.
+        *                 
+        * RETURNS		: string connString         : The parsed connection string
+        */
         public string GetConnstring()
         {
             string connString = ConfigurationManager.ConnectionStrings["connectionString"]?.ConnectionString;
@@ -22,6 +36,13 @@ namespace WorkstationSimulation
             return connString;
         }
 
+        /*
+        * FUNCTION	    : GetConfigurationDecimal
+        * DESCRIPTION	: Gets a decimal value from a specified configuration key inside the configuration table.
+        * PARAMETERS    : string connectionString   : String used to connect to DB
+        *                 string configKey          : The specified key inside the configuration table*                 
+        * RETURNS		: decimal configValue       : The decimal value of the config key
+        */
         public decimal GetConfigurationDecimal(string connectionString, string configKey)
         {
             try
@@ -46,12 +67,12 @@ namespace WorkstationSimulation
                             throw new Exception($"Configuration key '{configKey}' was not found.");
                         }
 
-                        if (!decimal.TryParse(result.ToString(), out decimal assemblyTime))
+                        if (!decimal.TryParse(result.ToString(), out decimal configValue))
                         {
                             throw new Exception($"Configuration value '{configKey}' is not a valid integer");
                         }
 
-                        return assemblyTime;
+                        return configValue;
                     }
                 }
             }
@@ -61,6 +82,14 @@ namespace WorkstationSimulation
             }
         }
 
+        /*
+        * FUNCTION	    : GetConfigurationInt
+        * DESCRIPTION	: Gets an int value from a specified configuration key inside the configuration table.
+        * PARAMETERS    : string connectionString   : String used to connect to DB
+        *                 string configKey          : The specified key inside the configuration table
+        *                 
+        * RETURNS		: decimal configValue       : The int value of the config key
+        */
         public int GetConfigurationInt(string connectionString, string configKey)
         {
             try
@@ -85,12 +114,12 @@ namespace WorkstationSimulation
                             throw new Exception($"Configuration key '{configKey}' was not found.");
                         }
 
-                        if (!int.TryParse(result.ToString(), out int assemblyTime))
+                        if (!int.TryParse(result.ToString(), out int configValue))
                         {
                             throw new Exception($"Configuration value '{configKey}' is not a valid integer");
                         }
 
-                        return assemblyTime;
+                        return configValue;
                     }
                 }
             }

@@ -1,4 +1,13 @@
-﻿using System;
+﻿/*
+ * FILE			         : SimulationService.cs
+ * PROJECT		         : KanbanSimulation - WorkstationSimulation
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-24
+ * DESCRIPTION	         : Contains the methods related to simulating the assembly
+ *                         of a lamp assembly.
+ */
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -13,9 +22,11 @@ namespace WorkstationSimulation
     {
         private Config config;
         private Data data;
+        private Input input;
 
         private const int MILLISECONDS_PER_SECOND = 1000;
         private const int BASE_SUCCESS_RATE = 100;
+        private const int FIVE_SECONDS_IN_MILLISECONDS = 300000;
 
         public SimulationService(Config config, Data data)
         {
@@ -23,6 +34,17 @@ namespace WorkstationSimulation
             this.data = data;
         }
 
+        /*
+        * FUNCTION	    : SimulateLampAssembly
+        * DESCRIPTION	: Simulates a workstation completing a lamp order. 
+        *                 Uses parts from bins, inserts a lamp record
+        *                 and checks if bin quantity is low.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int workstationID         : Workstation identifier
+        *                 int orderAmount           : Amount of lamps to be assembled
+        *                 
+        * RETURNS		: NONE
+        */
         public void SimulateLampAssembly(string connectionString, int workstationID, int orderAmount)
         {
             string employeeExperienceLevel = data.GetWorkerExperience(connectionString, workstationID);
@@ -40,29 +62,108 @@ namespace WorkstationSimulation
 
                 data.UpdateParts(connectionString, workstationID);
                 CreateLamp(connectionString, workstationID, workerAssemblyTime, employeeExperienceLevel);
+                lampsAssembled++;
+
                 List<int> lowBins = data.GetLowBinIDs(connectionString, workstationID);
 
                 if (lowBins.Count > 0)
                 {
-                    CreateRestockRequestForLowThresholdBins(connectionString, workstationID, lowBins);
+                    HandleRestockRequests(connectionString, workstationID, lowBins);
                     break;
                 }
             }
         }
 
-        private void CreateRestockRequestForLowThresholdBins(string connectionString, int workstationID, List<int> lowBins) 
+        /*
+        * FUNCTION	    : HandleRestockRequests
+        * DESCRIPTION	: Takes care of restock requests when a low
+        *                 threshold alert is triggered.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int workstationID         : Workstation identifier
+        *                 List<int> lowBins         : List of bins with low amount of parts
+        *                 
+        * RETURNS		: NONE
+        */
+        private void HandleRestockRequests(string connectionString, int workstationID, List<int> lowBins)
         {
-            foreach(int binID in lowBins)
+
+            CreateRestockRequestForLowThresholdBins(connectionString, lowBins);
+
+            while (true)
+            {
+                Console.Write("A 5-minute timer is about to trigger for the refill cycle with the associated runner. Do you want to skip the refill period? (Y/N):");
+                ConsoleKeyInfo keyinfo = Console.ReadKey();
+                string key = keyinfo.Key.ToString();
+
+                if (key.ToUpper() == "Y")
+                {
+                    RefillBinAndFinishRequest(connectionString, lowBins);
+                    break;
+                }
+                else if (key.ToUpper() == "N")
+                {
+                    Thread.Sleep(FIVE_SECONDS_IN_MILLISECONDS);
+                    RefillBinAndFinishRequest(connectionString, lowBins);
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Please select Y or N to make a valid choice.");
+                }
+            }
+        }
+
+        /*
+        * FUNCTION	    : CreateRestockRequestForLowThresholdBins
+        * DESCRIPTION	: Sets up the restock request record to be logged
+        *                 inside the database.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 List<int> lowBins         : List of bins with low amount of parts
+        *                 
+        * RETURNS		: NONE
+        */
+        private void CreateRestockRequestForLowThresholdBins(string connectionString, List<int> lowBins)
+        {
+            foreach (int binID in lowBins)
             {
                 int runnerID = data.GetRunnerID(connectionString);
                 int initialAmount = data.GetCurrentBinAmount(connectionString, binID);
                 int refillAmount = data.GetRefillAmount(connectionString, binID);
-                int maxBinCapacity = data.GetMaxBinCapacity(connectionString, binID);
 
-                data.CreateNewRestockRequest(connectionString, runnerID, binID, "processing", initialAmount, refillAmount, maxBinCapacity, DateTime.UtcNow);
+                data.CreateNewRestockRequest(connectionString, runnerID, binID, "processing", initialAmount, DateTime.UtcNow);
             }
         }
 
+        /*
+        * FUNCTION	    : RefillBinAndFinishRequest
+        * DESCRIPTION	: Sets up the post-refill restock request record.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 List<int> lowBins         : List of bins with low amount of parts
+        *                 
+        * RETURNS		: NONE
+        */
+        private void RefillBinAndFinishRequest(string connectionString, List<int> lowBins)
+        {
+            foreach (int binID in lowBins)
+            {
+                int initialAmount = data.GetCurrentBinAmount(connectionString, binID);
+                int refillAmount = data.GetRefillAmount(connectionString, binID);
+
+                data.RefillBin(connectionString, binID, initialAmount, refillAmount);
+                data.FinishRestockRequest(connectionString, binID, "completed", initialAmount, refillAmount, DateTime.UtcNow);
+            }
+        }
+
+        /*
+        * FUNCTION	    : GetAssemblyTime
+        * DESCRIPTION	: Gets the assembly time of each lamp with
+        *                 employee experience level taken into account.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int workstationID         : Workstation identifier
+        *                 string experienceLevel    : Employee experience level
+        *                 
+        * RETURNS		: finalAssemblyTime         : The final assembly time with experience level factored in
+        */
         private int GetAssemblyTime(string connectionString, int workstationID, string experienceLevel)
         {
             int assemblyTimeBaseline = config.GetConfigurationInt(connectionString, "AssemblyTimeBaseline");
@@ -75,6 +176,17 @@ namespace WorkstationSimulation
             return finalAssemblyTime;
         }
 
+        /*
+        * FUNCTION	    : CreateLamp
+        * DESCRIPTION	: Simulates the creation of a single lamp assembly.
+        *                 The assembly time is shown afterwards.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int workstationID         : Workstation identifier
+        *                 int assemblyTime          : Total assembly time for the lamp assembly
+        *                 string experienceLevel    : Employee experience level
+        *    
+        * RETURNS		: NONE
+        */
         private void CreateLamp(string connectionString, int workstationID, int assemblyTime, string experienceLevel)
         {
             string lampStatus = CreateLampStatus(experienceLevel);
@@ -90,6 +202,14 @@ namespace WorkstationSimulation
             Console.WriteLine($"New lamp assembled and record inserted. | Assembly Time: {assemblyTime}");
         }
 
+        /*
+        * FUNCTION	    : CreateLampStatus
+        * DESCRIPTION	: Checks the outcome of the created lamp is with
+        *                 employee experience level factored in for defect rates.
+        * PARAMTERS     : string experienceLevel    : Employee experience level
+        * 
+        * RETURNS		: A string based on if the assembly was a success or failure
+        */
         private string CreateLampStatus(string experienceLevel)
         {
             Random random = new Random();
@@ -105,6 +225,13 @@ namespace WorkstationSimulation
             return "completed_pass";
         }
 
+        /*
+        * FUNCTION	    : GetFailureRate
+        * DESCRIPTION	: Gets the defect rate of each employee experience level
+        * PARAMTERS     : string experienceLevel    : Employee experience level
+        * 
+        * RETURNS		: decimal defectRate        : The defect rate of the final product
+        */
         private decimal GetFailureRate(string experienceLevel)
         {
             decimal defectRate;
@@ -130,6 +257,14 @@ namespace WorkstationSimulation
             return defectRate;
         }
 
+        /*
+        * FUNCTION	    : GetTimeMultiplier
+        * DESCRIPTION	: Gets the time multiplier of each experience level of an employee
+        * PARAMTERS     : string connectionString   : The string used to connect to DB
+        *                 string experienceLevel    : Employee experience level
+        * 
+        * RETURNS		: decimal multiplier        : The time multiplier based on employee experience level
+        */
         private decimal GetTimeMultiplier(string connectionString, string experienceLevel)
         {
             string configKey;
@@ -157,6 +292,14 @@ namespace WorkstationSimulation
             return multiplier;
         }
 
+        /*
+        * FUNCTION	    : CalculateAssemblyTime
+        * DESCRIPTION	: Handles assembly time calculation with time multiplier.
+        * PARAMETERS	: int assemblyTime          : The base assembly time without any multipliers
+        *                 decimal multiplier        : The time multiplier based on employee experience level
+        * 
+        * RETURNS		: an int that contains the total assembly time after multiplying the multiplier to the baseline
+        */
         private int CalculateAssemblyTime(int assemblyTime, decimal multiplier)
         {
             return (int)Math.Round(assemblyTime * multiplier);
