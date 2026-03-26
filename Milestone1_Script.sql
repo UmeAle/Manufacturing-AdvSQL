@@ -132,32 +132,22 @@ END
 
 -- EMPLOYEE
 INSERT INTO Employee ([FirstName], [LastName], Role, ExperienceLevel) VALUES  
-('John','Smith','assembler','experienced'),
-('Jane','Doe','assembler','new'),
-('Eumee','Garcia','assembler','super'),
-('William','Bollard','assembler','new'),
-('John','Travolta','assembler','experienced'),
-('Jeff','Tieng','runner','experienced'),
-('Freddie','Mercury','assembler','experienced');
+('John','Smith','assembler','experienced');
 
 -- WORKSTATION
 INSERT INTO Workstation (StationCode, AssignedEmployeeID) VALUES  
-('WS1',1),
-('WS2',3),
-('WS3',2),
-('WS4',4),
-('WS5',5);
+('WS1',1);
 
 -- PARTS
-INSERT INTO Part ([Name], [Description], [StartingBinCapacity]) VALUES  
-('Harness','Wiring harness',55),  
-('Reflector','Reflector',35),  
-('Housing','Housing',24),  
-('Lens','Lens',40),  
-('Bulb','Bulb',60),  
-('Bezel','Bezel',75);
+INSERT INTO Part VALUES  
+(1, 'Harness','Wiring harness',55),  
+(2, 'Reflector','Reflector',35),  
+(3, 'Housing','Housing',24),  
+(4, 'Lens','Lens',40),  
+(5, 'Bulb','Bulb',60),  
+(6, 'Bezel','Bezel',75);
 
--- BINS FOR WORKSTATION 1
+-- BINS FOR ALL WORKSTATIONS
 INSERT INTO Bin (WorkstationID, PartID, CurrentCount, MaxCapacity, LowThreshold, LastRestock) VALUES  
 -- WS1
 (1,1,55,55,5,NULL),
@@ -165,39 +155,16 @@ INSERT INTO Bin (WorkstationID, PartID, CurrentCount, MaxCapacity, LowThreshold,
 (1,3,24,24,5,NULL),
 (1,4,40,40,5,NULL),
 (1,5,60,60,5,NULL),
-(1,6,75,75,5,NULL),
-
--- WS2
-(2,1,55,55,5,NULL),
-(2,2,35,35,5,NULL),
-(2,3,24,24,5,NULL),
-(2,4,40,40,5,NULL),
-(2,5,60,60,5,NULL),
-(2,6,75,75,5,NULL),
-
--- WS3
-(3,1,55,55,5,NULL),
-(3,2,35,35,5,NULL),
-(3,3,24,24,5,NULL),
-(3,4,40,40,5,NULL),
-(3,5,60,60,5,NULL),
-(3,6,75,75,5,NULL),
-
--- WS4
-(4,1,55,55,5,NULL),
-(4,2,35,35,5,NULL),
-(4,3,24,24,5,NULL),
-(4,4,40,40,5,NULL),
-(4,5,60,60,5,NULL),
-(4,6,75,75,5,NULL),
-
--- WS5
-(5,1,55,55,5,NULL),
-(5,2,35,35,5,NULL),
-(5,3,24,24,5,NULL),
-(5,4,40,40,5,NULL),
-(5,5,60,60,5,NULL),
-(5,6,75,75,5,NULL);
+(1,6,75,75,5,NULL);
 
 -- CHECK IF DATA EXISTS
-SELECT * FROM Bin;
+SELECT 
+	b.BinID,
+    b.WorkstationID,
+    p.Name AS PartName,
+    b.CurrentCount,
+    b.MaxCapacity,
+    b.LowThreshold
+FROM Bin b
+INNER JOIN Part p ON b.PartID = p.PartID
+ORDER BY b.WorkstationID, b.PartID;
