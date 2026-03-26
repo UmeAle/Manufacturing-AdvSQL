@@ -206,7 +206,6 @@ namespace WorkstationSimulation
 
         public void CreateNewRestockRequest(string connectionString, int runnerID, int binID, string status, int initialBinAmount, int refillAmount, int maxBinCapacity, DateTime requestedAt)
         {
-            DateTime refilledAt = DateTime.UtcNow;
             int newAmount = initialBinAmount + refillAmount;
 
             if (newAmount > maxBinCapacity)
@@ -221,9 +220,9 @@ namespace WorkstationSimulation
                     conn.Open();
 
                     string query = @"INSERT INTO 
-                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RefillAmount, NewAmount, RefilledAt, RequestedAt)
+                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RefillAmount, NewAmount, RequestedAt)
                                      VALUES
-                                        (@RunnerID, @BinID, @Status, @InitialAmount, @RefillAmount, @NewAmount, @RefilledAt, @RequestedAt)";
+                                        (@RunnerID, @BinID, @Status, @InitialAmount, @RefillAmount, @NewAmount, @RequestedAt)";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
@@ -233,7 +232,6 @@ namespace WorkstationSimulation
                         cmd.Parameters.AddWithValue("@InitialAmount", initialBinAmount);
                         cmd.Parameters.AddWithValue("@RefillAmount", refillAmount);
                         cmd.Parameters.AddWithValue("@NewAmount", newAmount);
-                        cmd.Parameters.AddWithValue("@RefilledAt", refilledAt);
                         cmd.Parameters.AddWithValue("@RequestAt", requestedAt);
 
                         int rowsAffected = cmd.ExecuteNonQuery();

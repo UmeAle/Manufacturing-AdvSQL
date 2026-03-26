@@ -23,14 +23,15 @@ namespace WorkstationSimulation
             this.data = data;
         }
 
-        public void SimulateLampAssembly(string connectionString, int workstationID)
+        public void SimulateLampAssembly(string connectionString, int workstationID, int orderAmount)
         {
             string employeeExperienceLevel = data.GetWorkerExperience(connectionString, workstationID);
 
             int workerAssemblyTime = GetAssemblyTime(connectionString, workstationID, employeeExperienceLevel);
 
+            int lampsAssembled = 0;
 
-            while (true)
+            while (lampsAssembled < orderAmount)
             {
                 Console.WriteLine($"Workstation {workstationID} assembling lamp...");
 
@@ -43,7 +44,7 @@ namespace WorkstationSimulation
 
                 if (lowBins.Count > 0)
                 {
-                    
+                    CreateRestockRequestForLowThresholdBins(connectionString, workstationID, lowBins);
                     break;
                 }
             }
