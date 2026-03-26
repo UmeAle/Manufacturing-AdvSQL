@@ -127,6 +127,7 @@ BEGIN
 		Description Varchar(255)
 	)
 END
+GO
 
 -- TEST CONFIGURATION SETTINGS
 INSERT INTO Configuration (ConfigurationKey, ConfigurationValue) VALUES 
@@ -196,10 +197,10 @@ SELECT
 FROM Bin b
 INNER JOIN Part p ON b.PartID = p.PartID
 ORDER BY b.WorkstationID, b.PartID;
+GO
 
 -- STORED PROCEDURES
-GO
-CREATE PROCEDURE sp_CreateRestockRequest
+CREATE OR ALTER PROCEDURE sp_CreateNewRestockRequest
 	@RunnerID INT,
 	@BinID INT,
 	@Status VARCHAR(10),
@@ -212,9 +213,9 @@ BEGIN
 	VALUES
 		(@RunnerID, @BinID, @Status, @InitialAmount, @RequestedAt);
 END
-
 GO
-CREATE PROCEDURE sp_FinishRestockRequest
+
+CREATE OR ALTER PROCEDURE sp_FinishRestockRequest
     @RequestID INT,
     @Status VARCHAR(20),
     @RefilledAt DATETIME2,
@@ -231,9 +232,9 @@ BEGIN
 			CompletedAt = @CompletedAt
 		WHERE RequestID = @RequestID;
 END
-
 GO
-CREATE PROCEDURE sp_RefillBin
+
+CREATE OR ALTER PROCEDURE sp_RefillBin
     @BinID INT,
     @NewAmount INT,
     @LastRestock DATETIME2
@@ -244,9 +245,9 @@ BEGIN
 			LastRestock = @LastRestock
 		WHERE BinID = @BinID;
 END
-
 GO
-CREATE PROCEDURE sp_UpdateParts
+
+CREATE OR ALTER PROCEDURE sp_ConsumePartFromBin
     @BinID INT
 AS
 BEGIN
@@ -254,6 +255,88 @@ BEGIN
 		SET CurrentCount = CurrentCount - 1
 		WHERE BinID = @BinID;
 END
+GO
+
+CREATE OR ALTER PROCEDURE sp_StartLampAssembly
+    @AssemblingEmployeeID INT,
+    @WorkstationID INT,
+    @AssemblyStartedAt DATETIME
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO LampAssembly (Status, AssemblingEmployeeID, WorkstationID, AssemblyStartedAt)
+    OUTPUT INSERTED.LampID
+    VALUES ('in_progress', @AssemblingEmployeeID, @WorkstationID, @AssemblyStartedAt);
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_CompleteLampAssembly
+    @LampID INT,
+    @Status VARCHAR(20),
+    @AssemblyDurationInSeconds INT,
+    @AssemblyCompletedAt DATETIME
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE LampAssembly
+    SET Status = @Status,
+        AssemblyDurationInSeconds = @AssemblyDurationInSeconds,
+        AssemblyCompletedAt = @AssemblyCompletedAt
+    WHERE LampID = @LampID;
+END
+GO
+
+-- VIEWS
+
+CREATE OR ALTER VIEW vw_LowBins
+AS
+SELECT
+    b.BinID,
+    b.WorkstationID,
+    b.PartID,
+    p.Name AS PartName,
+    b.CurrentCount,
+    b.LowThreshold,
+    b.MaxCapacity
+FROM Bin b
+INNER JOIN Part p ON b.PartID = p.PartID
+WHERE b.CurrentCount <= b.LowThreshold;
+GO
+-- TRIGGERS
+CREATE OR ALTER TRIGGER tr_CreateRestockRequestWhenBinLow
+ON Bin
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO RestockRequest (RunnerID, BinID, Status, InitialAmount, RequestedAt)
+    SELECT
+        (
+            SELECT TOP 1 EmployeeID
+            FROM Employee
+            WHERE Role = 'runner'
+            ORDER BY EmployeeID
+        ) AS RunnerID,
+        i.BinID,
+        'processing',
+        i.CurrentCount,
+        GETDATE()
+    FROM inserted i
+    INNER JOIN deleted d ON i.BinID = d.BinID
+    WHERE i.CurrentCount <= i.LowThreshold
+      AND d.CurrentCount > d.LowThreshold
+      AND NOT EXISTS
+      (
+          SELECT 1
+          FROM RestockRequest r
+          WHERE r.BinID = i.BinID
+            AND r.Status = 'processing'
+      );
+END
+GO
 
 SELECT * FROM LampAssembly;
 SELECT * FROM RestockRequest;
