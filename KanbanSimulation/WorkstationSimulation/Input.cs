@@ -26,24 +26,29 @@ namespace WorkstationSimulation
         {
             while (true)
             {
-                Console.Write("Please enter a workstation ID (1 (Experienced Worker), 2 (New Worker), 3 (Super Worker):");
+                Console.Write("Please enter a workstation ID:\n");
+                Console.Write("[1] Experienced Worker\n" +
+                              "[2] New Worker\n" +
+                              "[3] Super Worker\n");
+                Console.Write("Option: ");
+
                 string workstationIDstring = Console.ReadLine();
 
                 if (string.IsNullOrWhiteSpace(workstationIDstring))
                 {
-                    Console.WriteLine("Please enter an input.");
+                    Console.WriteLine("\nERROR: Please enter an input.\n");
                     continue;
                 }
 
                 if (!int.TryParse(workstationIDstring, out int workstationID))
                 {
-                    Console.WriteLine("Please enter a valid number.");
+                    Console.WriteLine("\nERROR: Please enter a valid number.\n");
                     continue;
                 }
 
                 if (workstationID < 1 || workstationID > 3)
                 {
-                    Console.WriteLine("Please enter an ID between 1 and 3.");
+                    Console.WriteLine("\nERROR: Please enter an ID between 1 and 3.\n");
                     continue;
                 }
 
