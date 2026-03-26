@@ -25,22 +25,23 @@ namespace WorkstationSimulation
 
         public void SimulateLampAssembly(string connectionString, int workstationID)
         {
-            bool lowAlert;
-
             string employeeExperienceLevel = data.GetWorkerExperience(connectionString, workstationID);
 
             int workerAssemblyTime = GetAssemblyTime(connectionString, workstationID, employeeExperienceLevel);
 
-            Console.WriteLine($"Workstation {workstationID} assembling lamp...");
-
-            Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
 
             while (true)
             {
-                data.UpdateParts(connectionString, workstationID);
-                lowAlert = data.HasLowInventory(connectionString, workstationID);
+                Console.WriteLine($"Workstation {workstationID} assembling lamp...");
 
-                if (lowAlert)
+                Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
+
+
+                data.UpdateParts(connectionString, workstationID);
+                CreateLamp(connectionString, workstationID, workerAssemblyTime, employeeExperienceLevel);
+                List<int> lowBins = data.GetLowBinIDs(connectionString, workstationID);
+
+                if (lowBins.Count > 0)
                 {
 
                     break;
@@ -60,12 +61,19 @@ namespace WorkstationSimulation
             return finalAssemblyTime;
         }
 
-        private bool CreateLamp(string connectionString, int workstationID, int assemblyTime, string experienceLevel)
+        private void CreateLamp(string connectionString, int workstationID, int assemblyTime, string experienceLevel)
         {
             string lampStatus = CreateLampStatus(experienceLevel);
             int employeeID = data.GetEmployeeIDFromWorkstation(connectionString, workstationID);
 
+            bool newLamp = data.InsertNewLamp(connectionString, employeeID, workstationID, lampStatus, assemblyTime);
 
+            if (!newLamp)
+            {
+                throw new Exception("Failed to insert new lamp.");
+            }
+
+            Console.WriteLine($"New lamp assembled and record inserted. | Assembly Time: {assemblyTime}");
         }
 
         private string CreateLampStatus(string experienceLevel)

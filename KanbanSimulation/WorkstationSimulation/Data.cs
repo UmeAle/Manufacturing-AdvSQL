@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
-using Microsoft.Data.SqlClient;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -48,6 +48,68 @@ namespace WorkstationSimulation
             catch (Exception ex)
             {
                 throw new Exception("Failed to get worker experience level.", ex);
+            }
+        }
+
+        public int GetRunnerID(string connectionString)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"SELECT TOP 1 EmployeeID 
+                                     FROM Employee
+                                     WHERE Role = 'runner'
+                                     ORDER BY EmployeeID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        object result = cmd.ExecuteScalar();
+
+                        if (result == null || result == DBNull.Value)
+                        {
+                            throw new Exception($"No runners found in the database.");
+                        }
+
+                        if (!int.TryParse(result.ToString(), out int runnerID))
+                        {
+                            throw new Exception($"Runner ID value '{result}' is not an integer.");
+                        }
+
+                        return runnerID;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to get runner from the database.", ex);
+            }
+        }
+
+        public void CreateNewRestockRequest(string connectionString, int runnerID, int binID, string status, int initialBinAmount)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"INSERT INTO 
+                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RefillAmount, NewAmount, RefilledAt, RequestAt, CompletedAt)
+                                     VALUES
+                                        ()";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                       
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to get Employee ID from Workstation ID '{workstationID}'.", ex);
             }
         }
 
@@ -139,8 +201,10 @@ namespace WorkstationSimulation
             }
         }
 
-        public bool HasLowInventory(string connectionString, int workstationID)
+        public List<int> GetLowBinIDs(string connectionString, int workstationID)
         {
+            List<int> lowBinIDs = new List<int>();
+
             try
             {
                 using (SqlConnection conn = new SqlConnection(connectionString))
@@ -156,14 +220,21 @@ namespace WorkstationSimulation
                     {
                         cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
 
-                        int count = (int)cmd.ExecuteScalar();
-                        return count > 0;
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                lowBinIDs.Add(reader.GetInt32(0));
+                            }
+                        }
                     }
                 }
+                
+                return lowBinIDs;
             }
             catch (Exception ex)
             {
-                throw new Exception("Failed to check low inventory.", ex);
+                throw new Exception("Failed to get low inventory bin IDs.", ex);
             }
         }
 
