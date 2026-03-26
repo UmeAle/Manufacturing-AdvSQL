@@ -78,7 +78,7 @@ BEGIN
 		RequestID INT IDENTITY(1,1) PRIMARY KEY,
 		RunnerID INT,
 		BinID INT NOT NULL,
-		Status VARCHAR(10) NOT NULL CHECK (Status IN ('Processing', 'Completed')),
+		Status VARCHAR(10) NOT NULL CHECK (Status IN ('processing', 'completed')),
 		InitialAmount INT,
 		RefillAmount INT,
 		NewAmount INT,
@@ -129,8 +129,11 @@ BEGIN
 END
 
 -- TEST CONFIGURATION SETTINGS
-INSERT INTO Configuration VALUES 
-('ExperiencedAssemblyTime', '60');
+INSERT INTO Configuration (ConfigurationKey, ConfigurationValue) VALUES 
+('AssemblyTimeBaseline', '60'),
+('ExperiencedMultiplier', '1.0'),
+('NewMultiplier', '1.5'),
+('SuperMultiplier', '0.85');
 
 -- TEST DATA FOR MILESTONE 2 SIMULATION
 
