@@ -57,7 +57,7 @@ namespace WorkstationSimulation
             {
                 Console.WriteLine($"Workstation {workstationID} assembling lamp for {workerAssemblyTime} seconds...");
 
-                Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
+                //Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
 
 
                 data.UpdateParts(connectionString, workstationID);
