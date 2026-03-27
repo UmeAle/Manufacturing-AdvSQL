@@ -200,6 +200,7 @@ ORDER BY b.WorkstationID, b.PartID;
 GO
 
 -- STORED PROCEDURES
+
 CREATE OR ALTER PROCEDURE sp_CreateNewRestockRequest
 	@RunnerID INT,
 	@BinID INT,
@@ -218,10 +219,10 @@ GO
 CREATE OR ALTER PROCEDURE sp_FinishRestockRequest
     @RequestID INT,
     @Status VARCHAR(20),
-    @RefilledAt DATETIME2,
+    @RefilledAt DATETIME,
     @RefillAmount INT,
     @NewAmount INT,
-    @CompletedAt DATETIME2
+    @CompletedAt DATETIME
 AS
 BEGIN
     UPDATE RestockRequest
@@ -237,7 +238,7 @@ GO
 CREATE OR ALTER PROCEDURE sp_RefillBin
     @BinID INT,
     @NewAmount INT,
-    @LastRestock DATETIME2
+    @LastRestock DATETIME
 AS
 BEGIN
     UPDATE Bin
@@ -253,38 +254,24 @@ AS
 BEGIN
     UPDATE Bin
 		SET CurrentCount = CurrentCount - 1
-		WHERE BinID = @BinID;
+		WHERE BinID = @BinID
+		AND CurrentCount > 0;
 END
 GO
 
-CREATE OR ALTER PROCEDURE sp_StartLampAssembly
-    @AssemblingEmployeeID INT,
+CREATE OR ALTER PROCEDURE sp_InsertFinishedLamp
+	@Status VARCHAR(20),
+    @EmployeeID INT,
     @WorkstationID INT,
-    @AssemblyStartedAt DATETIME
+	@AssemblyDuration INT,
+    @StartedAt DATETIME,
+	@CompletedAt DATETIME
 AS
 BEGIN
-    SET NOCOUNT ON;
-
-    INSERT INTO LampAssembly (Status, AssemblingEmployeeID, WorkstationID, AssemblyStartedAt)
-    OUTPUT INSERTED.LampID
-    VALUES ('in_progress', @AssemblingEmployeeID, @WorkstationID, @AssemblyStartedAt);
-END
-GO
-
-CREATE OR ALTER PROCEDURE sp_CompleteLampAssembly
-    @LampID INT,
-    @Status VARCHAR(20),
-    @AssemblyDurationInSeconds INT,
-    @AssemblyCompletedAt DATETIME
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    UPDATE LampAssembly
-    SET Status = @Status,
-        AssemblyDurationInSeconds = @AssemblyDurationInSeconds,
-        AssemblyCompletedAt = @AssemblyCompletedAt
-    WHERE LampID = @LampID;
+    INSERT INTO 
+        LampAssembly (Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
+	VALUES
+        (@Status, @EmployeeID, @WorkstationID, @AssemblyDuration, @StartedAt, @CompletedAt);
 END
 GO
 
@@ -304,7 +291,9 @@ FROM Bin b
 INNER JOIN Part p ON b.PartID = p.PartID
 WHERE b.CurrentCount <= b.LowThreshold;
 GO
+
 -- TRIGGERS
+
 CREATE OR ALTER TRIGGER tr_CreateRestockRequestWhenBinLow
 ON Bin
 AFTER UPDATE
@@ -335,6 +324,42 @@ BEGIN
           WHERE r.BinID = i.BinID
             AND r.Status = 'processing'
       );
+END
+GO
+
+-- FUNCTIONS
+
+CREATE OR ALTER FUNCTION fn_GetRefillAmount(@BinID INT)
+RETURNS INT
+AS
+BEGIN
+    DECLARE @RefillAmount INT;
+
+    SELECT @RefillAmount = p.StartingBinCapacity
+    FROM Bin b
+    INNER JOIN Part p ON b.PartID = p.PartID
+    WHERE b.BinID = @BinID;
+
+    RETURN @RefillAmount;
+END
+GO
+
+CREATE OR ALTER FUNCTION fn_IsBinLow(@BinID INT)
+RETURNS BIT
+AS
+BEGIN
+    DECLARE @IsLow BIT = 0;
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM Bin
+        WHERE BinID = @BinID
+          AND CurrentCount <= LowThreshold
+    )
+        SET @IsLow = 1;
+
+    RETURN @IsLow;
 END
 GO
 

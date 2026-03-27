@@ -10,6 +10,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
@@ -131,11 +132,7 @@ namespace WorkstationSimulation
                 {
                     conn.Open();
 
-                    string query = @"SELECT p.StartingBinCapacity 
-                                     FROM Bin b
-                                     INNER JOIN Part p
-                                        ON b.PartID = p.PartID
-                                     WHERE BinID = @BinID";
+                    string query = @"SELECT dbo.fn_GetRefillAmount(@BinID)";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
@@ -148,12 +145,12 @@ namespace WorkstationSimulation
                             throw new Exception($"No starting bin capacity for Bin ID '{binID}'.");
                         }
 
-                        if (!int.TryParse(result.ToString(), out int startingCapacity))
+                        if (!int.TryParse(result.ToString(), out int refillAmount))
                         {
                             throw new Exception($"Bin ID starting capacity '{result}' is not an integer.");
                         }
 
-                        return startingCapacity;
+                        return refillAmount;
                     }
                 }
             }
@@ -273,16 +270,9 @@ namespace WorkstationSimulation
                 {
                     conn.Open();
 
-                    string query = @"INSERT INTO 
-                                        RestockRequest (RunnerID, BinID, Status, InitialAmount, RequestedAt)
-                                     OUTPUT INSERTED.RequestID
-                                     VALUES
-                                        (@RunnerID, @BinID, @Status, @InitialAmount, @RequestedAt)";
-
-                    // Getting the output from an insert query found here: https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql?view=sql-server-ver17
-
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_CreateNewRestockRequest", conn))
                     {
+                        cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@RunnerID", runnerID);
                         cmd.Parameters.AddWithValue("@BinID", binID);
                         cmd.Parameters.AddWithValue("@Status", status);
@@ -330,13 +320,9 @@ namespace WorkstationSimulation
                 {
                     conn.Open();
 
-                    string query = @"UPDATE Bin
-                             SET CurrentCount = @NewAmount,
-                                 LastRestock = @LastRestock
-                             WHERE BinID = @BinID";
-
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_RefillBin", conn))
                     {
+                        cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@NewAmount", newAmount);
                         cmd.Parameters.AddWithValue("@LastRestock", DateTime.UtcNow);
                         cmd.Parameters.AddWithValue("@BinID", binID);
@@ -378,16 +364,9 @@ namespace WorkstationSimulation
                 {
                     conn.Open();
 
-                    string query = @"UPDATE RestockRequest 
-                                     SET RefilledAt = @RefilledAt,
-                                         Status = @Status,
-                                         RefillAmount = @RefillAmount,
-                                         NewAmount = @NewAmount,
-                                         CompletedAt = @CompletedAt
-                                     WHERE RequestID = @RequestID";
-
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_FinishRestockRequest", conn))
                     {
+                        cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@RefilledAt", completedAt);
                         cmd.Parameters.AddWithValue("@Status", status);
                         cmd.Parameters.AddWithValue("@RefillAmount", refillAmount);
@@ -485,19 +464,13 @@ namespace WorkstationSimulation
 
                         if (availableBins < 6)
                         {
-                            throw new Exception($"Workstation ID '{workstationID}' does not have enough parts to assemble a lamp.");
+                            throw new Exception($"Workstation ID '{workstationID}' does not have enough part bins to assemble a lamp.");
                         }
                     }
 
-                    // Query to update the workstation bins
-                    string updateQuery = @"UPDATE Bin
-                                            SET CurrentCount = CurrentCount - 1
-                                          WHERE 
-                                            WorkstationID = @WorkstationID
-                                            AND CurrentCount > 0";
-
-                    using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_ConsumePartFromBin", conn))
                     {
+                        cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
 
                         int rowsAffected = cmd.ExecuteNonQuery();
@@ -534,9 +507,8 @@ namespace WorkstationSimulation
                     conn.Open();
 
                     string query = @"SELECT BinID
-                                     FROM Bin
-                                     WHERE WorkstationID = @WorkstationID
-                                     AND CurrentCount <= LowThreshold";
+                                     FROM vw_LowBins
+                                     WHERE WorkstationID = @WorkstationID";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
@@ -580,14 +552,10 @@ namespace WorkstationSimulation
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
-
-                    string query = @"INSERT INTO 
-                                        LampAssembly (Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
-                                     VALUES
-                                        (@Status, @EmployeeID, @WorkstationID, @AssemblyDuration, @StartedAt, @CompletedAt)";
-
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    
+                    using (SqlCommand cmd = new SqlCommand("sp_InsertFinishedLamp", conn))
                     {
+                        cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@Status", status);
                         cmd.Parameters.AddWithValue("@EmployeeID", employeeID);
                         cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
