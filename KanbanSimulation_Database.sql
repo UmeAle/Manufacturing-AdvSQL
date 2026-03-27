@@ -249,12 +249,12 @@ END
 GO
 
 CREATE OR ALTER PROCEDURE sp_ConsumePartFromBin
-    @BinID INT
+    @WorkstationID INT
 AS
 BEGIN
     UPDATE Bin
 		SET CurrentCount = CurrentCount - 1
-		WHERE BinID = @BinID
+		WHERE WorkstationID = @WorkstationID
 		AND CurrentCount > 0;
 END
 GO
@@ -341,25 +341,6 @@ BEGIN
     WHERE b.BinID = @BinID;
 
     RETURN @RefillAmount;
-END
-GO
-
-CREATE OR ALTER FUNCTION fn_IsBinLow(@BinID INT)
-RETURNS BIT
-AS
-BEGIN
-    DECLARE @IsLow BIT = 0;
-
-    IF EXISTS
-    (
-        SELECT 1
-        FROM Bin
-        WHERE BinID = @BinID
-          AND CurrentCount <= LowThreshold
-    )
-        SET @IsLow = 1;
-
-    RETURN @IsLow;
 END
 GO
 
