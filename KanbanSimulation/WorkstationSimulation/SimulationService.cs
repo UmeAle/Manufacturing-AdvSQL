@@ -55,7 +55,7 @@ namespace WorkstationSimulation
 
             while (lampsAssembled < orderAmount)
             {
-                Console.WriteLine($"Workstation {workstationID} assembling lamp...");
+                Console.WriteLine($"Workstation {workstationID} assembling lamp for {workerAssemblyTime} seconds...");
 
                 Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
 
