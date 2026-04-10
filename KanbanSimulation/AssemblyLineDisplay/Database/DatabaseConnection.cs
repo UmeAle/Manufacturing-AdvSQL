@@ -1,8 +1,8 @@
 ﻿/*
  * FILE			         : DatabaseConnection.cs
- * PROJECT		         : KanbanSimulation - Configuration Tool
+ * PROJECT		         : KanbanSimulation - Assembly Line Display
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
- * FIRST VERSION         : 2026-03-11
+ * FIRST VERSION         : 2026-04-10
  * DESCRIPTION	         : The purpose of this class is to store the database connection
  *                         string used by the application to communicate with the SQL Server database.
  *                         The connection string is centralized so that it can be easily modified if the 

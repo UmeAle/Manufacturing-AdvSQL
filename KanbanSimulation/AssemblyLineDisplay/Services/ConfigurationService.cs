@@ -1,12 +1,12 @@
 ﻿/*
  * FILE			         : ConfigurationService.cs
- * PROJECT		         : KanbanSimulation - Configuration Tool
+ * PROJECT		         : KanbanSimulation - Assembly Line Display
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
- * FIRST VERSION         : 2026-03-11
- * DESCRIPTION	         : The purpose of this class is to contain the service responsible
- *                         for retrieving and updating configuration data from the SQL database.
- *                         The service communicates with the Configuration table and converts 
- *                         database rows into ConfigurationItem object used by the application.
+ * FIRST VERSION         : 2026-04-10
+ * DESCRIPTION	         : The purpose of this class is to retrieve configuration settings
+ *                         and Kanban dashboard data from the SQL database. It communicates with
+ *                         the Configuration and LampAsse,bly tables and converts database 
+ *                         results into model objects used by the UI.
  */
 
 using System;
@@ -68,10 +68,10 @@ namespace AssemblyLineDisplay.Services
         }
 
         /*
-        * FUNCTION	    : 
-        * DESCRIPTION	: 
-        * PARAMETERS	: NONE
-        * RETURNS		: 
+        * FUNCTION	    : GetKanbanData
+        * DESCRIPTION	: Retrieves real-time Kanban dashboard statistics from the 
+        *                 LampAssembly and Configuration tables.
+        * RETURNS		: KanbanData - object containing calculated kanban statistics used for display.
         */
         public KanbanData GetKanbanData()
         {
@@ -95,18 +95,19 @@ namespace AssemblyLineDisplay.Services
                 SqlCommand cmdDefects = new SqlCommand(defectQuery, conn);
                 data.Defects = (int)cmdDefects.ExecuteScalar();
 
-                //Stations Running
+                //Stations Running (70 seconds is used to allow a 60 second cycle time plus after for UI refresh timing)
                 string stationsQuery =
                     @"SELECT COUNT(DISTINCT WorkstationID) FROM LampAssembly
-                      WHERE AssemblyCompletedAt > DATEADD(second, -70, GETDATE())"; //assem is 60 so 10 sec buffer for refresh timing
+                      WHERE AssemblyCompletedAt > DATEADD(second, -70, GETDATE())"; 
 
                 SqlCommand cmdStations = new SqlCommand(stationsQuery, conn);
                 data.StationsRunning = (int)cmdStations.ExecuteScalar();
 
                 //In Progress (recent lamps started but not finished)
+                // (If lamp completed within the last 60 seconds, it is considered active)
                 string progressQuery =
                     @"SELECT COUNT(*) FROM LampAssembly 
-                      WHERE AssemblyCompletedAt > DATEADD(second, -60, GETDATE())"; //if lamp finishes in last 60 sec (assume its being worked on)
+                      WHERE AssemblyCompletedAt > DATEADD(second, -60, GETDATE())"; 
 
                 SqlCommand cmdProgress = new SqlCommand(progressQuery, conn);
                 data.InProgress = (int)cmdProgress.ExecuteScalar();
@@ -124,6 +125,7 @@ namespace AssemblyLineDisplay.Services
                 }
             }
 
+            //Return complete Kanban data object 
             return data;
         }
 

@@ -1,8 +1,8 @@
 ﻿/*
  * FILE			         : ConfigurationItem.cs
- * PROJECT		         : KanbanSimulation - Configuration Tool
+ * PROJECT		         : KanbanSimulation - Assembly Line Display
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
- * FIRST VERSION         : 2026-03-11
+ * FIRST VERSION         : 2026-04-10
  * DESCRIPTION	         : The purpose of this class is to define the Configuration model class.
  *                         It represents a single record from the configuration table in the database.
  *                         Each object stores a configuration key, value and description used
