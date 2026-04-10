@@ -390,7 +390,24 @@ BEGIN
 END
 GO
 
+--==================================================================
+USE AssemblyFactoryDatabase;
+GO
+
+-- check tables
 SELECT * FROM LampAssembly;
+SELECT * FROM Bin;
+SELECT * FROM Workstation;
+SELECT * FROM Configuration;
 SELECT * FROM RestockRequest;
 
-
+-- insert order quantity once
+IF NOT EXISTS (
+    SELECT * FROM Configuration 
+    WHERE ConfigurationKey = 'OrderQuantity'
+)
+BEGIN
+    INSERT INTO Configuration (ConfigurationKey, ConfigurationValue, Description)
+    VALUES ('OrderQuantity', '100', 'Total lamps to produce');
+END
+GO

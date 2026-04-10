@@ -56,53 +56,21 @@ namespace AssemblyLineDisplay
         {
             ConfigurationService service = new ConfigurationService();
 
-            List<ConfigurationItem> configs = service.GetConfiguration();
-
-            int orderQty = 0;
-            int completed = 0;
-            int defects = 0;
-            int stationsRunning = 0;
-            int inProgress = 0;
-
-            foreach (ConfigurationItem item in configs)
-            {
-                switch (item.ConfigurationKey)
-                {
-                    case "OrderQuantity":
-                        orderQty = int.Parse(item.ConfigurationValue);
-                        break;
-
-                    case "Completed":
-                        completed = int.Parse(item.ConfigurationValue);
-                        break;
-
-                    case "Defects":
-                        defects = int.Parse(item.ConfigurationValue);
-                        break;
-
-                    case "StationsRunning":
-                        stationsRunning = int.Parse(item.ConfigurationValue);
-                        break;
-
-                    case "InProgress":
-                        inProgress = int.Parse(item.ConfigurationValue);
-                        break;
-                }
-            }
+            KanbanData data = service.GetKanbanData();
 
             decimal yield = 0;
 
-            if (completed > 0)
+            if (data.Completed > 0)
             {
-                yield = ((decimal)(completed - defects) / completed) * 100;
+                yield = ((decimal)(data.Completed - data.Defects) / data.Completed) * 100;
             }
-
-            txtOrderQty.Text = "Order Quantity: " + orderQty;
-            txtCompleted.Text = "Completed Lamps: " + completed;
-            txtDefects.Text = "Defects: " + defects;
+           
+            txtOrderQty.Text = "Order Quantity: " + data.OrderQty;
+            txtCompleted.Text = "Completed Lamps: " + data.Completed;
+            txtDefects.Text = "Defects: " + data.Defects;
             txtYield.Text = "Yield: " + yield.ToString("F1") + "%";
-            txtStationsRunning.Text = "Stations Running: " + stationsRunning;
-            txtInProgress.Text = "Currently In Progress: " + inProgress + " lamps";
+            txtStationsRunning.Text = "Stations Running: " + data.StationsRunning;
+            txtInProgress.Text = "Currently In Progress: " + data.InProgress + " lamps";
         }
 
     }
