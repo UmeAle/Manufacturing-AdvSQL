@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkstationSimulation", "Wo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AssemblyLineDisplay", "AssemblyLineDisplay\AssemblyLineDisplay.csproj", "{3CDDC278-083D-4788-832A-2A5076DFF587}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AndonDisplay", "AndonDisplay\AndonDisplay.csproj", "{5348BC21-CB40-4622-A7DC-09A397D00B4D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{3CDDC278-083D-4788-832A-2A5076DFF587}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3CDDC278-083D-4788-832A-2A5076DFF587}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3CDDC278-083D-4788-832A-2A5076DFF587}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5348BC21-CB40-4622-A7DC-09A397D00B4D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5348BC21-CB40-4622-A7DC-09A397D00B4D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5348BC21-CB40-4622-A7DC-09A397D00B4D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5348BC21-CB40-4622-A7DC-09A397D00B4D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -54,7 +54,7 @@ namespace AssemblyLineDisplay
 
         private void LoadKanbanData()
         {
-            ConfigurationService service = new ConfigurationService();
+            KanbanService service = new KanbanService();
 
             KanbanData data = service.GetKanbanData();
 

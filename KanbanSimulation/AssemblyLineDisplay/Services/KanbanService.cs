@@ -22,7 +22,7 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace AssemblyLineDisplay.Services
 {
-    public class ConfigurationService
+    public class KanbanService
     {
         /*
          * FUNCTION	    : GetConfiguration
