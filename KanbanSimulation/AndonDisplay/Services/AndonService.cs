@@ -1,4 +1,15 @@
-﻿using System;
+﻿/*
+ * FILE             : AndonService.cs
+ * PROJECT          : KanbanSimulation - Andon Display
+ * PROGRAMMERS      : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION    : 2026-04-11
+ * DESCRIPTION      : This service class retrieves Andon alert data from the SQL
+ *                    database. It queries the vw_LowBins view and Workstation table
+ *                    to identify bins that are running low on parts.
+ *                    The results are converted into AndonItem objects used by the UI.
+ */
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,6 +23,17 @@ namespace AndonDisplay.Services
 {
     class AndonService
     {
+        /*
+         * FUNCTION     : GetAlerts
+         * DESCRIPTION  : Retrieves a list of workstations that require parts
+         *                replenishment. Data is collected from the vw_LowBins
+         *                database view and joined with the Workstation table
+         *                to obtain the station code.
+         *                The returned list is used to populate the Andon display.
+         * PARAMETERS   : NONE
+         * RETURNS      : List<AndonItem> - A list of alert objects containing workstation name,
+         *                part name, and current inventory count.
+         */
         public List<AndonItem> GetAlerts()
         {
             List<AndonItem> alerts = new List<AndonItem>();
@@ -20,33 +42,40 @@ namespace AndonDisplay.Services
             {
                 conn.Open();
 
-                string query = @"SELECT w.StationCode, p.Name, b.CurrentCount, b.LowThreshold, r.Status
-                                 FROM RestockRequest r 
-                                 JOIN Bin b ON r.BinID = b.BinID
-                                 JOIN WorkStation w ON b.WorkstationID = w.WorkstationID
-                                 JOIN Part p ON b.PartID = p.PartID
-                                 WHERE r.Status = 'processing'
-                                 AND b.CurrentCount<= b.LowThreshold
+                
+                // SQL QUERY
+                // Retrieves bins that are below required inventory levels.
+                // vw_LowBins view already filters bins considered low stock.
+                // JOIN used to get readable workstation code.
+                string query = @"SELECT w.StationCode, lb.PartName, lb.CurrentCount
+                                 FROM vw_LowBins lb  
+                                 JOIN Workstation w
+                                 ON lb.WorkstationID = w.WorkstationID
                                  ORDER BY w.StationCode";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
+                //Execute query and read results row by row
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
+                        // Each object represents one alert on the Andon display
                         alerts.Add(new AndonItem
                         {
                             Workstation = reader["StationCode"].ToString(),
-                            PartName = reader["Name"].ToString(),
+
+                            //Name of part that is running low
+                            PartName = reader["PartName"].ToString(),
+
+                            // Current quantity remaining in bin
                             CurrentCount = (int)reader["CurrentCount"],
-                            LowThreshold = (int)reader["LowThreshold"],
-                            Status = reader["Status"].ToString()
                         });
                     }
                 }
              }
 
+            //Return completed list of alerts
             return alerts;
         }
     }

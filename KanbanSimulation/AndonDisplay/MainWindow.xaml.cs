@@ -1,4 +1,16 @@
-﻿using System.Text;
+﻿/*
+ * FILE             : MainWindow.xaml.cs
+ * PROJECT          : KanbanSimulation - Andon Display
+ * PROGRAMMERS      : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION    : 2026-04-11
+ * DESCRIPTION      : This file controls the main Andon display window.
+ *                    It periodically retrieves workstation alerts from
+ *                    the database and displays them in the UI.
+ *                    A DispatcherTimer is used to automatically refresh
+ *                    alerts every 2 seconds.
+ */
+
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -22,35 +34,71 @@ namespace AndonDisplay
     public partial class MainWindow : Window
     {
         DispatcherTimer timer;
-
+        private const int REFRESH_INTERVAL_SECONDS = 2;
+        
+        /*
+       * FUNCTION     : MainWindow (Constructor)
+       * DESCRIPTION  : Initializes the main window and starts a timer
+       *                that refreshes Andon alerts every 2 seconds.
+       *
+       * PARAMETERS   : NONE
+       *
+       * RETURNS      : NONE
+       */
         public MainWindow()
         {
             InitializeComponent();
 
+
+            //Create Timer Object
             timer = new DispatcherTimer();
 
-            timer.Interval = TimeSpan.FromSeconds(2);
+            //Set refresh interval to 2 seconds
+            timer.Interval = TimeSpan.FromSeconds(REFRESH_INTERVAL_SECONDS);
 
+            //Attach event handler that runs every time timer ticks
             timer.Tick += Timer_Tick;
 
+            //Start automatic refresh timer
             timer.Start();
 
+            //Load Alerts
             LoadAlerts();
         }
 
+        /*
+         * FUNCTION     : Timer_Tick
+         * DESCRIPTION  : Event handler that executes every 2 seconds.
+         *                Calls LoadAlerts() to refresh alert list.
+         * PARAMETERS   : sender - timer object triggering the event
+         *                EventArgs e - event arguments
+         * RETURNS      : NONE
+         */
         private void Timer_Tick(object sender, EventArgs e)
         {
             LoadAlerts();
         }
 
+        /*
+         * FUNCTION     : LoadAlerts
+         * DESCRIPTION  : Retrieves current Andon alerts from the database
+         *                using the AndonService class and updates the UI list.
+         *                Each alert shows; Workstation name, Part name required
+         *                and Current quantity remaining
+         * PARAMETERS   : NONE
+         * RETURNS      : NONE
+         */
         private void LoadAlerts()
         {
             AndonService service = new AndonService();
 
+            //Retrieve list of active alerts from database
             List<AndonItem> alerts = service.GetAlerts();
 
+            //Clear existing items in UI list before refreshing 
             alertList.Items.Clear();
 
+            //Loop through each alert and display formatted message
             foreach (AndonItem item in alerts)
             {
                 alertList.Items.Add(item.Workstation + " needs " + item.PartName + " (" + item.CurrentCount + " left)");

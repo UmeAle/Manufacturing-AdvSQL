@@ -411,3 +411,4 @@ BEGIN
     VALUES ('OrderQuantity', '100', 'Total lamps to produce');
 END
 GO
+
