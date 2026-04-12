@@ -17,7 +17,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RunnerDisplay.Model
+namespace WorkstationAndonDisplay.Model
 {
     class AlertItem
     {

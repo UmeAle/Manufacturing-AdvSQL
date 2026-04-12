@@ -21,11 +21,11 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using RunnerDisplay.Services;
-using RunnerDisplay.Model;
+using WorkstationAndonDisplay.Services;
+using WorkstationAndonDisplay.Model;
 using System;
 
-namespace RunnerDisplay
+namespace WorkstationAndonDisplay
 {
 
     /// <summary>

@@ -14,12 +14,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using RunnerDisplay.Model;
-using RunnerDisplay.Database;
+using WorkstationAndonDisplay.Model;
+using WorkstationAndonDisplay.Database;
 using Microsoft.Data.SqlClient;
 
 
-namespace RunnerDisplay.Services
+namespace WorkstationAndonDisplay.Services
 {
     class RunnerService
     {
