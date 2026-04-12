@@ -14,14 +14,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using AndonDisplay.Model;
-using AndonDisplay.Database;
+using RunnerDisplay.Model;
+using RunnerDisplay.Database;
 using Microsoft.Data.SqlClient;
 
 
-namespace AndonDisplay.Services
+namespace RunnerDisplay.Services
 {
-    class AndonService
+    class RunnerService
     {
         /*
          * FUNCTION     : GetAlerts
@@ -34,9 +34,9 @@ namespace AndonDisplay.Services
          * RETURNS      : List<AndonItem> - A list of alert objects containing workstation name,
          *                part name, and current inventory count.
          */
-        public List<AndonItem> GetAlerts()
+        public List<AlertItem> GetAlerts()
         {
-            List<AndonItem> alerts = new List<AndonItem>();
+            List<AlertItem> alerts = new List<AlertItem>();
 
             using (SqlConnection conn = new SqlConnection(DatabaseConnection.ConnectionString))
             {
@@ -61,7 +61,7 @@ namespace AndonDisplay.Services
                     while (reader.Read())
                     {
                         // Each object represents one alert on the Andon display
-                        alerts.Add(new AndonItem
+                        alerts.Add(new AlertItem
                         {
                             Workstation = reader["StationCode"].ToString(),
 

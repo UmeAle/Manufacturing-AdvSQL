@@ -16,7 +16,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Data.SqlClient;
 
-namespace AndonDisplay.Database
+namespace RunnerDisplay.Database
 {
     public static class DatabaseConnection
     {

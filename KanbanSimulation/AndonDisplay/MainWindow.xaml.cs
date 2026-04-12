@@ -21,11 +21,11 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using AndonDisplay.Services;
-using AndonDisplay.Model;
+using RunnerDisplay.Services;
+using RunnerDisplay.Model;
 using System;
 
-namespace AndonDisplay
+namespace RunnerDisplay
 {
 
     /// <summary>
@@ -90,16 +90,16 @@ namespace AndonDisplay
          */
         private void LoadAlerts()
         {
-            AndonService service = new AndonService();
+            RunnerService service = new RunnerService();
 
             //Retrieve list of active alerts from database
-            List<AndonItem> alerts = service.GetAlerts();
+            List<AlertItem> alerts = service.GetAlerts();
 
             //Clear existing items in UI list before refreshing 
             alertList.Items.Clear();
 
             //Loop through each alert and display formatted message
-            foreach (AndonItem item in alerts)
+            foreach (AlertItem item in alerts)
             {
                 alertList.Items.Add(item.Workstation + " needs " + item.PartName + " (" + item.CurrentCount + " left)");
             }

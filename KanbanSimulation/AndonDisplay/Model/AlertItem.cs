@@ -17,9 +17,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AndonDisplay.Model
+namespace RunnerDisplay.Model
 {
-    class AndonItem
+    class AlertItem
     {
         //Name of the Workstation requesting parts
         public string Workstation {  get; set; }
