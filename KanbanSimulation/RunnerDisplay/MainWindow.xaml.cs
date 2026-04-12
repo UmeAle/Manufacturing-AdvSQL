@@ -16,9 +16,13 @@ namespace WorkstationAndonDisplay
     /// </summary>
     public partial class MainWindow : Window
     {
+        private string? connectionString;
+        private Config config;
         public MainWindow()
         {
             InitializeComponent();
+            config = new Config();
+            connectionString = config.GetConnstring();
         }
     }
 }

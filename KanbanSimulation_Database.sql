@@ -338,6 +338,25 @@ INNER JOIN Part p ON b.PartID = p.PartID
 WHERE b.CurrentCount <= b.LowThreshold;
 GO
 
+CREATE OR ALTER VIEW vw_AndonDisplay
+AS
+SELECT
+    w.WorkstationID,
+    w.StationCode,
+    p.PartID,
+    p.Name AS PartName,
+    b.CurrentCount,
+    b.MaxCapacity,
+    b.LowThreshold,
+    CASE
+        WHEN b.CurrentCount <= b.LowThreshold THEN 1
+        ELSE 0
+    END AS IsLow
+FROM Workstation w
+INNER JOIN Bin b ON w.WorkstationID = b.WorkstationID
+INNER JOIN Part p ON b.PartID = p.PartID;
+GO
+
 -- TRIGGERS
 
 CREATE OR ALTER TRIGGER tr_CreateRestockRequestWhenBinLow
