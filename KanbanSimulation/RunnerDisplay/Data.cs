@@ -18,7 +18,7 @@ namespace WorkstationAndonDisplay
             this.connectionString = connectionString;
         }
 
-        public async Task<List<AndonData>> GetAndonData(int workstationId)
+        public async Task<List<AndonData>> GetAndonData(string workstationCode)
         {
             List<AndonData> rows = new List<AndonData>();
 
@@ -33,7 +33,7 @@ namespace WorkstationAndonDisplay
             {
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    cmd.Parameters.AddWithValue("@WorkstationID", workstationId);
+                    cmd.Parameters.AddWithValue("@StationCode", workstationCode);
 
                     conn.Open();
 
@@ -58,6 +58,34 @@ namespace WorkstationAndonDisplay
             }
 
             return rows;
+        }
+
+        public async Task<List<string>> GetWorkstationCodes()
+        {
+            List<string> workstationCodes = new List<string>();
+
+            string query = @"
+                    SELECT StationCode
+                    FROM Workstation
+                    ORDER BY StationCode;";
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    conn.Open();
+
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            workstationCodes.Add(reader["StationCode"].ToString() ?? "");
+                        }
+                    }
+                }
+            }
+
+            return workstationCodes;
         }
     }
 }

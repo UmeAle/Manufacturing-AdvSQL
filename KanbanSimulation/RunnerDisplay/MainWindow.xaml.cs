@@ -21,15 +21,40 @@ namespace WorkstationAndonDisplay
         private Config config;
         private Data data;
         private DispatcherTimer timer;
-        public MainWindow()
+        private string stationCode;
+        public MainWindow(string stationCode)
         {
             InitializeComponent();
+            this.stationCode = stationCode;
             config = new Config();
             connectionString = config.GetConnstring();
             data = new Data(connectionString);
 
             // Timer found here: https://stackoverflow.com/questions/24210046/c-sharp-wpf-how-to-auto-refresh-the-ui-after-run-it
+            timer = new DispatcherTimer();
+            timer.Interval = TimeSpan.FromSeconds(1);
+            timer.Tick += Timer_Tick;
+            timer.Start();
 
+            _ = RefreshAndonDisplay();
+        }
+
+        private async void Timer_Tick(object? sender, EventArgs e)
+        {
+            await RefreshAndonDisplay();
+        }
+
+        private async Task RefreshAndonDisplay()
+        {
+            try
+            {
+                List<AndonData> parts = await data.GetAndonData(stationCode);
+                UpdateUi(parts);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to refresh Andon display: {ex.Message}");
+            }
         }
 
         private void UpdateUi(List<AndonData> parts)

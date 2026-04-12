@@ -13,9 +13,8 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-
         <TextBlock Grid.Row="0"
-                       Text="WORKSTATION ANDON DISPLAY"
+                       Text="WORKSTATION '' ANDON DISPLAY"
                        FontSize="28"
                        FontWeight="Bold"
                        VerticalAlignment="Center"

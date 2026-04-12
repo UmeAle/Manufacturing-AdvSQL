@@ -19,9 +19,28 @@ namespace WorkstationAndonDisplay
     /// </summary>
     public partial class SelectWorkstation : Window
     {
+        private string? connectionString;
+        private Config config;
+        private Data data;
         public SelectWorkstation()
         {
             InitializeComponent();
+            config = new Config();
+            connectionString = config.GetConnstring();
+            data = new Data(connectionString);
+            LoadWorkstationCodes();
+        }
+
+        private async void LoadWorkstationCodes()
+        {
+            List<string> workstationCodes = await data.GetWorkstationCodes();
+
+            WorkstationComboBox.ItemsSource = workstationCodes;
+
+            if (workstationCodes.Count > 0)
+            {
+                WorkstationComboBox.SelectedIndex = 0;
+            }
         }
     }
 }
