@@ -1,0 +1,77 @@
+﻿/*
+ * FILE			         : MainWindow.xaml.cs
+ * PROJECT		         : KanbanSimulation - Assembly Line Display
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-04-09
+ * DESCRIPTION	         : The purpose of this class is to .
+ */
+
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using AssemblyLineDisplay.Services;
+using AssemblyLineDisplay.Model;
+using System.Collections.Generic;
+using AssemblyLineDisplay.Database;
+
+namespace AssemblyLineDisplay
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        DispatcherTimer timer;
+
+        //Constants
+        int SECONDS = 2;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+
+            //Auto refresh every 2 seconds
+            timer = new DispatcherTimer();
+            timer.Interval = TimeSpan.FromSeconds(SECONDS);
+            timer.Tick += Timer_Tick;
+            timer.Start();
+
+            LoadKanbanData();
+        }
+
+        private void Timer_Tick(object sender, EventArgs e)
+        {
+            LoadKanbanData();
+        }
+
+        private void LoadKanbanData()
+        {
+            KanbanService service = new KanbanService();
+
+            KanbanData data = service.GetKanbanData();
+
+            decimal yield = 0;
+
+            if (data.Completed > 0)
+            {
+                yield = ((decimal)(data.Completed - data.Defects) / data.Completed) * 100;
+            }
+           
+            txtOrderQty.Text = "Order Quantity: " + data.OrderQty;
+            txtCompleted.Text = "Completed Lamps: " + data.Completed;
+            txtDefects.Text = "Defects: " + data.Defects;
+            txtYield.Text = "Yield: " + yield.ToString("F1") + "%";
+            txtStationsRunning.Text = "Stations Running: " + data.StationsRunning;
+            txtInProgress.Text = "Currently In Progress: " + data.InProgress + " lamps";
+        }
+
+    }
+}

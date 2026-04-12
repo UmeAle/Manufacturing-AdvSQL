@@ -1,3 +1,49 @@
+/*
+* FILE          : AssemblyFactoryDatabase.sql
+* PROJECT       : PROJECT – MANUFACTURING SCENARIO
+* PROGRAMMER    : Eumee Garcia and Jeff Tieng
+* FIRST VERSION : 2026-03-24
+* DESCRIPTION   : This script creates and initializes the AssemblyFactoryDatabase used to simulate
+*				  a lamp assembly production environment.
+*
+* The script performs the following tasks:
+*   - Creates the AssemblyFactoryDatabase if it does not already exist
+*   - Defines all core tables required for the simulation:
+*         Employee
+*         Part
+*         Workstation
+*         Bin
+*         RestockRequest
+*         LampAssembly
+*         Configuration
+*
+*   - Establishes primary keys, foreign keys, constraints, and indexes
+*     to maintain data integrity and optimize performance.
+*
+*   - Inserts configuration values and test data for simulation purposes,
+*     including employees, workstations, parts, and bin capacities.
+*
+*   - Creates stored procedures to support core operations:
+*         creating restock requests
+*         finishing restock requests
+*         refilling bins
+*         consuming parts during assembly
+*         inserting completed lamp records
+*
+*   - Implements a view (vw_LowBins) to identify bins that require restocking.
+*
+*   - Includes a trigger (tr_CreateRestockRequestWhenBinLow) that automatically
+*     generates restock requests when bin quantities fall below the defined threshold.
+*
+*   - Provides a function (fn_GetRefillAmount) to calculate the refill quantity
+*     based on the starting bin capacity of each part.
+*
+* This database supports the simulation logic for tracking part usage,
+* employee activity, workstation assignments, and restocking workflows
+* in the lamp assembly process.
+*/
+
+
 -- CREATE DATABASE
 IF NOT EXISTS (SELECT * FROM sys.databases WHERE name='AssemblyFactoryDatabase')
 BEGIN
@@ -344,5 +390,25 @@ BEGIN
 END
 GO
 
+--==================================================================
+USE AssemblyFactoryDatabase;
+GO
+
+-- check tables
 SELECT * FROM LampAssembly;
+SELECT * FROM Bin;
+SELECT * FROM Workstation;
+SELECT * FROM Configuration;
 SELECT * FROM RestockRequest;
+
+-- insert order quantity once
+IF NOT EXISTS (
+    SELECT * FROM Configuration 
+    WHERE ConfigurationKey = 'OrderQuantity'
+)
+BEGIN
+    INSERT INTO Configuration (ConfigurationKey, ConfigurationValue, Description)
+    VALUES ('OrderQuantity', '100', 'Total lamps to produce');
+END
+GO
+

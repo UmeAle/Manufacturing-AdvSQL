@@ -57,6 +57,7 @@ namespace WorkstationSimulation
             {
                 Console.WriteLine($"Workstation {workstationID} assembling lamp for {workerAssemblyTime} seconds...");
 
+                //Comment out to allow prompt for refill to skip after 5 minutes or not
                 Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
 
 
