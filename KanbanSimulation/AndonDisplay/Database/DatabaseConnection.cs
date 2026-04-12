@@ -21,6 +21,6 @@ namespace AndonDisplay.Database
     public static class DatabaseConnection
     {
         //Connection string used by SQL connections in the application
-        public static string ConnectionString = "Server=UME;Database=AssemblyFactoryDatabase;Trusted_Connection=True;TrustServerCertificate=True;";
+        public static string ConnectionString = "Server=localhost;Database=AssemblyFactoryDatabase;Trusted_Connection=True;TrustServerCertificate=True;";
     }
 }
