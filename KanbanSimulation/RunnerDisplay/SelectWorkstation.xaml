@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WorkstationAndonDisplay"
         mc:Ignorable="d"
-        Title="SelectWorkstation" Height="300" Width="450">
+        Title="SelectWorkstation" Height="300" Width="450" ResizeMode="NoResize">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
