@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Threading.Tasks;
 
 namespace WorkstationAndonDisplay
 {
@@ -17,15 +18,18 @@ namespace WorkstationAndonDisplay
     /// </summary>
     public partial class MainWindow : Window
     {
-        private string? connectionString;
-        private Config config;
-        private Data data;
-        private DispatcherTimer timer;
-        private string stationCode;
+        private readonly string? connectionString;
+        private readonly Config config;
+        private readonly Data data;
+        private readonly DispatcherTimer timer;
+        private readonly string stationCode;
+        private bool isRefreshing = false;
+
         public MainWindow(string stationCode)
         {
             InitializeComponent();
             this.stationCode = stationCode;
+            StationCodeText.Text = $"WORKSTATION {stationCode.ToUpper()} ANDON DISPLAY";
             config = new Config();
             connectionString = config.GetConnstring();
             data = new Data(connectionString);
@@ -46,14 +50,25 @@ namespace WorkstationAndonDisplay
 
         private async Task RefreshAndonDisplay()
         {
+            if (isRefreshing)
+            {
+                return;
+            }
+
             try
             {
+                isRefreshing = true;
                 List<AndonData> parts = await data.GetAndonData(stationCode);
                 UpdateUi(parts);
             }
             catch (Exception ex)
             {
+                timer.Stop();
                 MessageBox.Show($"Failed to refresh Andon display: {ex.Message}");
+            }
+            finally
+            {
+                isRefreshing = false;
             }
         }
 

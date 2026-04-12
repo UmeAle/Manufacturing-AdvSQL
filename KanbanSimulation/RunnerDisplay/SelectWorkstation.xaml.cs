@@ -42,5 +42,21 @@ namespace WorkstationAndonDisplay
                 WorkstationComboBox.SelectedIndex = 0;
             }
         }
+
+        private void LoadButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (WorkstationComboBox.SelectedItem == null)
+            {
+                MessageBox.Show("Please select a workstation.");
+                return;
+            }
+
+            string selectedWorkstationCode = WorkstationComboBox.SelectedItem.ToString()!;
+
+            MainWindow andonWindow = new MainWindow(selectedWorkstationCode);
+            andonWindow.Show();
+
+            this.Close();
+        }
     }
 }

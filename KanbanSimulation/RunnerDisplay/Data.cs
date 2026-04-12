@@ -26,7 +26,7 @@ namespace WorkstationAndonDisplay
                 SELECT WorkstationID, StationCode, PartID, PartName,
                        CurrentCount, MaxCapacity, LowThreshold, IsLow
                 FROM vw_AndonDisplay
-                WHERE WorkstationID = @WorkstationID
+                WHERE StationCode = @StationCode
                 ORDER BY PartID;";
 
             using (SqlConnection conn = new SqlConnection(connectionString))

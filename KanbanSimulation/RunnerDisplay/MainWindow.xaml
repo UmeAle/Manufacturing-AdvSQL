@@ -14,11 +14,12 @@
 
         <!-- Header -->
         <TextBlock Grid.Row="0"
-                       Text="WORKSTATION '' ANDON DISPLAY"
-                       FontSize="28"
-                       FontWeight="Bold"
-                       VerticalAlignment="Center"
-                       Margin="0,0,0,20"/>
+                   Text="WORKSTATION '' ANDON DISPLAY"
+                   x:Name="StationCodeText"
+                   FontSize="28"
+                   FontWeight="Bold"
+                   VerticalAlignment="Center"
+                   Margin="0,0,0,20"/>
 
         <!-- Main content -->
         <Grid Grid.Row="1">
