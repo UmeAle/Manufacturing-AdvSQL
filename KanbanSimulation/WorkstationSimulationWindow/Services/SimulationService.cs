@@ -42,17 +42,19 @@ namespace WorkstationSimulationWindow.Services
 					continue;
 				}
 
-
 				ConfigData configData = await data.GetConfigData();
 
 				int baseAssemblyTime = GetWorkerAssemblyTime(experienceLevel, configData);
 				int finalAssemblyTime = ApplyVariance(baseAssemblyTime, configData.AssemblyVariancePercent);
 
-				await Task.Delay(250);
-				// await Task.Delay(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale, cancellationToken);
+				// Reserve parts and insert in_progress row
+				int lampID = await data.StartLampAssembly(workstationID, finalAssemblyTime);
+
+				await Task.Delay(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale, cancellationToken);
 
 				string lampStatus = CreateLampStatus(experienceLevel, configData);
-				await data.ProcessLampAssembly(workstationID, finalAssemblyTime, experienceLevel, lampStatus);
+
+				await data.CompleteLampAssembly(lampID, lampStatus);
 			}
 		}
 

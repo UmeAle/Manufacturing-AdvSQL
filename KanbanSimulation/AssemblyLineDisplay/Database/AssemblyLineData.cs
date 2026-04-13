@@ -17,6 +17,31 @@ namespace AssemblyLineDisplay.Database
             this.connectionString = connectionString;
         }
 
+		public async Task<int> GetRunningStationsCount()
+		{
+			try
+			{
+				using (SqlConnection conn = new SqlConnection(connectionString))
+				{
+					await conn.OpenAsync();
+
+					string query = @"
+                        SELECT COUNT(DISTINCT WorkstationID)
+                        FROM LampAssembly
+                        WHERE Status = 'in_progress';";
+
+					using (SqlCommand cmd = new SqlCommand(query, conn))
+					{
+						return Convert.ToInt32(await cmd.ExecuteScalarAsync());
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception("Failed to get running stations count.", ex);
+			}
+		}
+
 		public async Task<int> GetTotalLampCount(string status)
 		{
 			try

@@ -150,7 +150,7 @@ namespace WorkstationSimulationWindow.Database
 			return workstations;
 		}
 
-		public async Task ProcessLampAssembly(int workstationID, int assemblyTime, string experienceLevel, string lampStatus)
+		public async Task<int> StartLampAssembly(int workstationID, int assemblyDuration)
 		{
 			using (SqlConnection conn = new SqlConnection(connectionString))
 			{
@@ -164,25 +164,69 @@ namespace WorkstationSimulationWindow.Database
 
 						await UpdateParts(workstationID, conn, transaction);
 
-						bool inserted = await InsertNewLamp(
-							employeeID,
-							workstationID,
-							lampStatus,
-							assemblyTime,
-							conn,
-							transaction);
+						string query = @"
+							INSERT INTO LampAssembly
+								(Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
+							OUTPUT INSERTED.LampID
+							VALUES
+								(@Status, @EmployeeID, @WorkstationID, @AssemblyDuration, @StartedAt, NULL);";
 
-						if (!inserted)
+						using (SqlCommand cmd = new SqlCommand(query, conn, transaction))
 						{
-							throw new Exception("Failed to insert new lamp.");
-						}
+							cmd.Parameters.AddWithValue("@Status", "in_progress");
+							cmd.Parameters.AddWithValue("@EmployeeID", employeeID);
+							cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+							cmd.Parameters.AddWithValue("@AssemblyDuration", assemblyDuration);
+							cmd.Parameters.AddWithValue("@StartedAt", DateTime.UtcNow);
 
-						await transaction.CommitAsync();
+							int lampID = Convert.ToInt32(await cmd.ExecuteScalarAsync());
+
+							await transaction.CommitAsync();
+							return lampID;
+						}
 					}
 					catch
 					{
 						await transaction.RollbackAsync();
 						throw;
+					}
+				}
+			}
+		}
+
+		/*
+        * FUNCTION	    : CompleteLampAssembly
+        * DESCRIPTION	: Inserts the record of a newly assembled lamp.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int lampID				: The ID of the lamp which was in progress
+        *                 string lampStatus             : The outcome of the lamp after the defect rate
+        *                 
+        * RETURNS		: NONE
+        */
+		public async Task CompleteLampAssembly(int lampID, string lampStatus)
+		{
+			using (SqlConnection conn = new SqlConnection(connectionString))
+			{
+				await conn.OpenAsync();
+
+				string query = @"
+					UPDATE LampAssembly
+					SET Status = @Status,
+						AssemblyCompletedAt = @CompletedAt
+					WHERE LampID = @LampID
+					  AND Status = 'in_progress';";
+
+				using (SqlCommand cmd = new SqlCommand(query, conn))
+				{
+					cmd.Parameters.AddWithValue("@Status", lampStatus);
+					cmd.Parameters.AddWithValue("@CompletedAt", DateTime.UtcNow);
+					cmd.Parameters.AddWithValue("@LampID", lampID);
+
+					int rows = Convert.ToInt32(await cmd.ExecuteNonQueryAsync());
+
+					if (rows != 1)
+					{
+						throw new Exception($"Failed to complete lamp ID '{lampID}'.");
 					}
 				}
 			}
@@ -207,44 +251,6 @@ namespace WorkstationSimulationWindow.Database
 
 					return availableBins == 6;
 				}
-			}
-		}
-
-		/*
-        * FUNCTION	    : InsertNewLamp
-        * DESCRIPTION	: Inserts the record of a newly assembled lamp.
-        * PARAMETERS	: string connectionString   : Used to connect to DB
-        *                 int employeeID            : The ID of the employee who assembled the lamp
-        *                 int workstationID         : Workstation identifier
-        *                 string status             : The outcome of the lamp after the defect rate
-        *                 int assemblyDuration      : The total time of assembly with the multiplier
-        *                 
-        * RETURNS		: A bool which indicates success if 1 row was changed on the database and fail if otherwise
-        */
-		public async Task<bool> InsertNewLamp(int employeeID, int workstationID, string lampStatus, int assemblyDuration, SqlConnection conn, SqlTransaction transaction)
-		{
-			DateTime completedAt = DateTime.UtcNow;
-			DateTime startedAt = completedAt.AddSeconds(-assemblyDuration);
-			try
-			{
-				using (SqlCommand cmd = new SqlCommand("sp_InsertFinishedLamp", conn, transaction))
-				{
-					cmd.CommandType = CommandType.StoredProcedure;
-					cmd.Parameters.AddWithValue("@Status", lampStatus);
-					cmd.Parameters.AddWithValue("@EmployeeID", employeeID);
-					cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
-					cmd.Parameters.AddWithValue("@AssemblyDuration", assemblyDuration);
-					cmd.Parameters.AddWithValue("@StartedAt", startedAt);
-					cmd.Parameters.AddWithValue("@CompletedAt", completedAt);
-
-					await cmd.ExecuteNonQueryAsync();
-
-					return true;
-				}
-			}
-			catch (Exception ex)
-			{
-				throw new Exception("Failed to insert new lamp assembly record.", ex);
 			}
 		}
 
