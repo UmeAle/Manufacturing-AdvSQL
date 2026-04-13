@@ -54,7 +54,12 @@ namespace WorkstationSimulationWindow.Services
 		{
 			while (!cancellationToken.IsCancellationRequested)
 			{
-				bool canAssemble = await data.CanAssembleLamp(workstationID);
+                if (await IsOrderComplete())
+                {
+                    break;
+                }
+
+                bool canAssemble = await data.CanAssembleLamp(workstationID);
 
 				if (!canAssemble)
 				{
@@ -219,5 +224,6 @@ namespace WorkstationSimulationWindow.Services
 
 			return (int)Math.Round(adjustedTime);
 		}
+
 	}
 }
