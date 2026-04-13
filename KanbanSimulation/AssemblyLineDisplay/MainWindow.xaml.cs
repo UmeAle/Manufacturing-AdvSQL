@@ -33,6 +33,7 @@ namespace AssemblyLineDisplay
         private readonly string connectionString;
         private readonly Config config;
         private readonly DispatcherTimer timer;
+        private readonly KanbanService service;
 
         //Constants
         private const int REFRESH_RATE_SECONDS = 1;
@@ -55,36 +56,37 @@ namespace AssemblyLineDisplay
 
             connectionString = conn;
 
+            service = new KanbanService(connectionString);
+
 			//Auto refresh every 1 second
 			timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromSeconds(REFRESH_RATE_SECONDS);
             timer.Tick += Timer_Tick;
             timer.Start();
 
-            LoadKanbanData();
+            _ = LoadKanbanData();
         }
 
-        private void Timer_Tick(object sender, EventArgs e)
+        private async void Timer_Tick(object sender, EventArgs e)
         {
-            LoadKanbanData();
+            await LoadKanbanData();
         }
 
-        private void LoadKanbanData()
-        {
-            KanbanService service = new KanbanService();
-
-            KanbanData data = service.GetKanbanData();
+        private async Task LoadKanbanData()
+        { 
+            KanbanData data = await service.GetKanbanData();
 
             decimal yield = 0;
 
             if (data.Completed > 0)
             {
-                yield = ((decimal)(data.Completed - data.Defects) / data.Completed) * 100;
+                yield = ((decimal)(data.Pass) / data.Completed) * 100;
             }
            
             txtOrderQty.Text = "Order Quantity: " + data.OrderQuantity;
-            txtCompleted.Text = "Completed Lamps: " + data.Completed;
-            txtDefects.Text = "Defects: " + data.Defects;
+            txtCompleted.Text = "Total Lamps: " + data.Completed;
+            txtDefects.Text = "Lamps with Defects: " + data.Defects;
+            txtPass.Text = "Lamps with No Defects: " + data.Pass; 
             txtYield.Text = "Yield: " + yield.ToString("F1") + "%";
             txtStationsRunning.Text = "Stations Running: " + data.StationsRunning;
             txtInProgress.Text = "Currently In Progress: " + data.InProgress + " lamps";

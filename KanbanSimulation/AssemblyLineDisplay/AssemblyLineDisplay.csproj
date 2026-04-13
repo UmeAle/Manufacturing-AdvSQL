@@ -16,8 +16,4 @@
     <ProjectReference Include="..\ConfigurationTool\ConfigurationTool.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Configuration\" />
-  </ItemGroup>
-
 </Project>

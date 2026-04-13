@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Configuration;
 
-namespace RunnerDisplay.Configuration
+namespace AssemblyLineDisplay.Configuration
 {
     internal class Config
     {

@@ -32,6 +32,9 @@
 
                         <TextBlock Name="txtCompleted"
                                    FontSize="16"/>
+                        
+                        <TextBlock Name="txtPass"
+                                   FontSize="16"/>
                                    
                         <TextBlock Name="txtDefects"
                                    FontSize="16"/>

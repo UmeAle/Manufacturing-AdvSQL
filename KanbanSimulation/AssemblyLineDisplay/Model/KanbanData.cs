@@ -24,8 +24,11 @@ namespace AssemblyLineDisplay.Model
         //Total number of items required to complete the current order
         public int OrderQuantity { get; set; }
 
-        //Total number of lamps successfully completed
+        //Total number of lamps completed
         public int Completed { get; set; }
+        
+        // Total number of lamps successfully assembled
+        public int Pass {  get; set; }
 
         //Total number of completed lamps that failed quality inspection
         public int Defects { get; set; }
