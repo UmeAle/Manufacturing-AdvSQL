@@ -19,7 +19,7 @@ namespace WorkstationSimulationWindow
 	/// </summary>
 	public partial class MainWindow : Window
 	{
-		private string? connectionString;
+		private readonly string connectionString;
 		private readonly Config config;
 		private readonly SimulationService service;
 		private List<WorkstationData> workstations;
@@ -27,7 +27,7 @@ namespace WorkstationSimulationWindow
 		{
 			InitializeComponent();
 			config = new Config();
-			connectionString = config.GetConnstring();
+			string? conn = config.GetConnstring();
 
 			if (connectionString == null)
 			{
@@ -39,8 +39,9 @@ namespace WorkstationSimulationWindow
 				return;
 			}
 
-			service = new SimulationService(connectionString);
+			connectionString = conn;
 
+			service = new SimulationService(connectionString);
 
 			Loaded += MainWindow_Loaded;
 		}

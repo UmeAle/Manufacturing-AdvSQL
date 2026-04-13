@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data.SqlTypes;
 using System.Linq;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
@@ -38,11 +39,66 @@ namespace WorkstationSimulationWindow.Database
 						{
 							while (await reader.ReadAsync())
 							{
+								string key = reader["ConfigurationKey"].ToString() ?? "";
+								string value = reader["ConfigurationValue"].ToString() ?? "";
 
+								switch (key)
+								{
+									case "SimulationTimeScale":
+										configData.TimeScale = Convert.ToInt32(value);
+										break;
+
+									case "OrderQuantity":
+										configData.OrderQuantity = Convert.ToInt32(value);
+										break;
+
+									case "LowBinThreshold":
+										configData.LowBinThreshold = Convert.ToInt32(value);
+										break;
+
+									case "RunnerRefillIntervalMinutes":
+										configData.RunnerRefillIntervalMinutes = Convert.ToInt32(value);
+										break;
+
+									case "ExperiencedAssemblySeconds":
+										configData.ExperiencedAssemblySeconds = Convert.ToInt32(value);
+										break;
+
+									case "AssemblyVariancePercent":
+										configData.AssemblyVariancePercent = Convert.ToDecimal(value);
+										break;
+
+									case "NewWorkerTimeMultiplier":
+										configData.NewWorkerTimeMultiplier = Convert.ToDecimal(value);
+										break;
+
+									case "SuperWorkerTimeMultiplier":
+										configData.SuperWorkerTimeMultiplier = Convert.ToDecimal(value);
+										break;
+
+									case "NewDefectRate":
+										configData.NewDefectRate = Convert.ToDecimal(value);
+										break;
+
+									case "ExperiencedDefectRate":
+										configData.ExperiencedDefectRate = Convert.ToDecimal(value);
+										break;
+
+									case "SuperDefectRate":
+										configData.SuperDefectRate = Convert.ToDecimal(value);
+										break;
+								}
 							}
 						}
 					}
 				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception("Failed to get configuration data.", ex);
+			}
+
+			return configData;
 		}
 
 		public async Task<List<WorkstationData>> GetWorkstationData()

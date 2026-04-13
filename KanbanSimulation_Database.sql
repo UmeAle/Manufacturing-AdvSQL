@@ -177,7 +177,7 @@ GO
 
 -- TEST CONFIGURATION SETTINGS WITH DESCRIPTION
 INSERT INTO Configuration (ConfigurationKey, ConfigurationValue, Description) VALUES
-('TimeScale', '30', 'How many seconds pass per simulated seconds'),
+('TimeScale', '1', 'How many seconds pass per simulated seconds'),
 ('OrderQuantity', '100', 'Total lamps to produce'),
 ('LowBinThreshold', '5', 'Notify runner when bin reaches this amount'),
 ('RunnerRefillIntervalMinutes', '5', 'Runner refill cycle in simulated minutes'),

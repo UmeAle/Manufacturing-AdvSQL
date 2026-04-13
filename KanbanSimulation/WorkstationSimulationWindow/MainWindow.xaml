@@ -8,7 +8,8 @@
         Title="Workstation Simulator"
         Height="300"
         Width="500"
-        ResizeMode="NoResize">
+        ResizeMode="NoResize"
+        Loaded="MainWindow_Loaded">
 
     <Grid>
         <Grid.RowDefinitions>
