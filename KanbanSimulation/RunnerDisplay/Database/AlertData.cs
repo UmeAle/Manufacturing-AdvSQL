@@ -23,17 +23,19 @@ namespace RunnerDisplay.Database
 		{
 			List<AlertItem> queriedAlerts = new List<AlertItem>();
 
-			using (SqlConnection conn = new SqlConnection(connectionString))
+			try
 			{
-				await conn.OpenAsync();
+				using (SqlConnection conn = new SqlConnection(connectionString))
+				{
+					await conn.OpenAsync();
 
 
-				/*
-				 * SQL QUERY
-				 * 
-				 * This queries from the restock requests found within the database to look for the bins to be refilled
-				 */
-				string query = @"
+					/*
+					 * SQL QUERY
+					 * 
+					 * This queries from the restock requests found within the database to look for the bins to be refilled
+					 */
+					string query = @"
 					SELECT 
 						r.RequestID,
 						r.BinID,
@@ -49,26 +51,32 @@ namespace RunnerDisplay.Database
 					WHERE r.Status = 'processing'
 					ORDER BY r.RequestedAt";
 
-				SqlCommand cmd = new SqlCommand(query, conn);
-
-				//Execute query and read results row by row
-				using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-				{
-					while (await reader.ReadAsync())
+					using (SqlCommand cmd = new SqlCommand(query, conn))
 					{
-						// Each object represents one alert on the Andon display
-						queriedAlerts.Add(new AlertItem
+						//Execute query and read results row by row
+						using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
 						{
-							RequestID = Convert.ToInt32(reader["RequestID"]),
-							BinID = Convert.ToInt32(reader["BinID"]),
-							WorkstationCode = reader["StationCode"].ToString() ?? "",
-							PartName = reader["PartName"].ToString() ?? "",
-							CurrentCount = Convert.ToInt32(reader["CurrentCount"]),
-							Status = reader["Status"].ToString() ?? "",
-							RequestedAt = Convert.ToDateTime(reader["RequestedAt"])
-						});
+							while (await reader.ReadAsync())
+							{
+								// Each object represents one alert on the Andon display
+								queriedAlerts.Add(new AlertItem
+								{
+									RequestID = Convert.ToInt32(reader["RequestID"]),
+									BinID = Convert.ToInt32(reader["BinID"]),
+									WorkstationCode = reader["StationCode"].ToString() ?? "",
+									PartName = reader["PartName"].ToString() ?? "",
+									CurrentCount = Convert.ToInt32(reader["CurrentCount"]),
+									Status = reader["Status"].ToString() ?? "",
+									RequestedAt = Convert.ToDateTime(reader["RequestedAt"])
+								});
+							}
+						}
 					}
 				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception("Failed to get queries.", ex);
 			}
 
 			return queriedAlerts;
