@@ -16,7 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AssemblyLineDisplay.Model
+namespace ConfigurationTool.Model
 {
 
     public class KanbanData

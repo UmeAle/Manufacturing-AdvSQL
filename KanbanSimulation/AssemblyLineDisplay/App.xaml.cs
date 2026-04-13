@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace AssemblyLineDisplay
+namespace ConfigurationTool
 {
     /// <summary>
     /// Interaction logic for App.xaml

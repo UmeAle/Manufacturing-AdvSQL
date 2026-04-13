@@ -23,6 +23,15 @@ namespace ConfigurationTool.Services
 {
     public class ConfigurationService
     {
+        private string connectionString;
+        private ConfigDatabase data;
+
+        public ConfigurationService(string connectionString)
+        {
+            this.connectionString = connectionString;
+            data = new ConfigDatabase(connectionString);
+        }
+
         /*
          * FUNCTION	    : GetConfiguration
          * DESCRIPTION	: Retrieves all configuration records from the Configuration
@@ -31,41 +40,24 @@ namespace ConfigurationTool.Services
          * PARAMETERS	: NONE
          * RETURNS		: List<ConfigurationItem> - containing all configuration values from db.
          */
-        public List<ConfigurationItem> GetConfiguration()
+        public async Task<List<ConfigurationItem>> GetConfiguration()
         {
             //Create list to store configuration objects
             List<ConfigurationItem> configs = new List<ConfigurationItem>();
 
-            using (SqlConnection conn = new SqlConnection(DatabaseConnection.ConnectionString))
-            {
-                conn.Open();
-
-                string query = "SELECT ConfigurationKey, ConfigurationValue, Description FROM Configuration";
-
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-
-                    //Execite query and read results
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-
-                        while (reader.Read())
-                        {
-                            //Create new configuration item from database row
-                            configs.Add(new ConfigurationItem
-                            {
-                                ConfigurationKey = reader["ConfigurationKey"].ToString(),
-                                ConfigurationValue = reader["ConfigurationValue"].ToString(),
-                                Description = reader["Description"].ToString()
-                            });
-                        }
-                    }
-                }
-            }
+            configs = await data.GetConfiguration();
 
             //Return list of config values
             return configs;
         }
+
+        public async Task SaveConfiguration(List<ConfigurationItem> items)
+        {
+			foreach (ConfigurationItem item in items)
+			{
+				await data.UpdateConfiguration(item.ConfigurationKey, item.ConfigurationValue, item.Description);
+			}
+		}
 
     }
 }

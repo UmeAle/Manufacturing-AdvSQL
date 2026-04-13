@@ -17,13 +17,13 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using AssemblyLineDisplay.Services;
-using AssemblyLineDisplay.Model;
-using AssemblyLineDisplay.Configuration;
+using ConfigurationTool.Services;
+using ConfigurationTool.Model;
+using ConfigurationTool.Configuration;
 using System.Collections.Generic;
-using AssemblyLineDisplay.Database;
+using ConfigurationTool.Database;
 
-namespace AssemblyLineDisplay
+namespace ConfigurationTool
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml

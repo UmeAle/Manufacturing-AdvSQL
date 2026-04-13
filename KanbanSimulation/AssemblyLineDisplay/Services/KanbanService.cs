@@ -15,12 +15,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
-using AssemblyLineDisplay.Model;
-using AssemblyLineDisplay.Database;
+using ConfigurationTool.Model;
+using ConfigurationTool.Database;
 using System.Windows.Media.Animation;
 using System.Security.Cryptography.X509Certificates;
 
-namespace AssemblyLineDisplay.Services
+namespace ConfigurationTool.Services
 {
     public class KanbanService
     {

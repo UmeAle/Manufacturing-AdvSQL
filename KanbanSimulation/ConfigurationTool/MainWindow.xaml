@@ -16,7 +16,9 @@
         <DataGrid Name="ConfigGrid"
                   AutoGenerateColumns="False"
                   ColumnWidth="*"
-                  Grid.Row="0">
+                  Grid.Row="0"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False">
 
             <DataGrid.Columns>
                  <DataGridTextColumn Header="Config Key"
@@ -27,8 +29,7 @@
                      Binding="{Binding ConfigurationValue}"/>
 
                  <DataGridTextColumn Header="Description"
-                     Binding="{Binding Description}"
-                     IsReadOnly="True"/>
+                     Binding="{Binding Description}"/>
             </DataGrid.Columns>
         </DataGrid>
 

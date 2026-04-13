@@ -26,6 +26,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using ConfigurationTool.Services;
 using ConfigurationTool.Model;
+using ConfigurationTool.Configuration;
 
 namespace ConfigurationTool
 {
@@ -34,12 +35,31 @@ namespace ConfigurationTool
     /// </summary>
     public partial class MainWindow : Window
     {
-        ConfigurationService service = new ConfigurationService();
+        private string connectionString;
+        private readonly Config config;
+        private readonly ConfigurationService service;
 
         public MainWindow()
         {
             InitializeComponent();
-            LoadConfiguration();
+            config = new Config();
+
+			string conn = config.GetConnstring();
+			if (string.IsNullOrWhiteSpace(conn))
+			{
+				MessageBox.Show(
+					"Please check connection string inside the configuration file.",
+					"Connection String Error",
+					MessageBoxButton.OK);
+				Application.Current.Shutdown();
+				return;
+			}
+
+			connectionString = conn;
+
+            service = new ConfigurationService(connectionString);
+
+			_ = LoadConfiguration();
         }
 
         /*
@@ -49,11 +69,11 @@ namespace ConfigurationTool
         * PARAMETERS	: NONE
         * RETURNS		: NONE
         */
-        private void LoadConfiguration()
+        private async Task LoadConfiguration()
         {
             try
             {
-                ConfigGrid.ItemsSource = service.GetConfiguration();
+                ConfigGrid.ItemsSource = await service.GetConfiguration();
             }
             catch (Exception ex)
             {
@@ -88,7 +108,7 @@ namespace ConfigurationTool
             //};
         }
 
-        /*
+		/*
         * FUNCTION	    : SaveButton_Click
         * DESCRIPTION	: Handles the save changes button click event. Will update 
         *                 the configuration values stored in the database.
@@ -96,9 +116,29 @@ namespace ConfigurationTool
         *                 Event data
         * RETURNS		: NONE
         */
-        private void SaveButton_Click(object sender, RoutedEventArgs e)
-        {
-            MessageBox.Show("Save functionality coming next.");
-        }
-    }
+		private async void SaveButton_Click(object sender, RoutedEventArgs e)
+		{
+			try
+			{
+				List<ConfigurationItem> items = ConfigGrid.ItemsSource as List<ConfigurationItem>;
+
+				if (items == null)
+				{
+					MessageBox.Show("No configuration data to save.");
+					return;
+				}
+
+				await service.SaveConfiguration(items);
+
+				MessageBox.Show("Configuration updated successfully.");
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(
+					$"ERROR: {ex.Message}",
+					"Save Error",
+					MessageBoxButton.OK);
+			}
+		}
+	}
 }
