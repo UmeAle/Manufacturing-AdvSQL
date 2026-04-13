@@ -5,8 +5,49 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WorkstationSimulationWindow"
         mc:Ignorable="d"
-        Title="Workstation Simulator" Height="450" Width="800">
+        Title="Workstation Simulator"
+        Height="300"
+        Width="500"
+        ResizeMode="NoResize">
+
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="WORKSTATION SIMULATOR"
+                   HorizontalAlignment="Center"
+                   FontSize="28"
+                   FontWeight="Bold"
+                   Margin="10"
+                   Grid.Row="0"/>
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Orientation="Vertical"
+                    Grid.Row="1">
+            <TextBlock Text="Select a Workstation"
+                       HorizontalAlignment="Center"
+                       FontSize="15"
+                       Margin="10"/>
+
+            <ComboBox x:Name="cmbWorkstationSelect"
+                      Width="100"
+                      Height="25"
+                      Margin="0,0,0,25"/>
+
+            <Button x:Name="btnRun"
+                    Content="Run"
+                    Width="80"
+                    Height="25"
+                    Margin="0,0,0,10"/>
+
+            <Button x:Name="btnStop"
+                    IsEnabled="False"
+                    Content="Stop"
+                    Width="80"
+                    Height="25"/>
+        </StackPanel>
     </Grid>
 </Window>

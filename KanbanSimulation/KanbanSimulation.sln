@@ -13,6 +13,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WorkstationAndonDisplay", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RunnerDisplay", "RunnerDisplay\RunnerDisplay.csproj", "{AE28DEE4-91A6-48AC-B55A-DFD8055B185B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkstationSimulationWindow", "WorkstationSimulationWindow\WorkstationSimulationWindow.csproj", "{F1C9C650-063C-47CE-96B5-DA63EED6A37A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{AE28DEE4-91A6-48AC-B55A-DFD8055B185B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AE28DEE4-91A6-48AC-B55A-DFD8055B185B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AE28DEE4-91A6-48AC-B55A-DFD8055B185B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1C9C650-063C-47CE-96B5-DA63EED6A37A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1C9C650-063C-47CE-96B5-DA63EED6A37A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1C9C650-063C-47CE-96B5-DA63EED6A37A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1C9C650-063C-47CE-96B5-DA63EED6A37A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
