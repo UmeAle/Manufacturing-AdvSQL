@@ -21,13 +21,12 @@ namespace RunnerDisplay.Model
 {
     class AlertItem
     {
-        //Name of the Workstation requesting parts
-        public string WorkstationCode {  get; set; }
-
-        //Name of the part that is running low
-        public string PartName { get; set; }
-
-        //Current quantity of the part remaining in the bin
-        public int CurrentCount { get; set; }
-    }
+		public int RequestID { get; set; }
+		public int BinID { get; set; }
+		public string WorkstationCode { get; set; }
+		public string PartName { get; set; }
+		public int CurrentCount { get; set; }
+		public string Status { get; set; }
+		public DateTime RequestedAt { get; set; }
+	}
 }
