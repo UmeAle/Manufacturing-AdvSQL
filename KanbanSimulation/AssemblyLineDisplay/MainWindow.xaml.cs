@@ -1,9 +1,10 @@
 ﻿/*
  * FILE			         : MainWindow.xaml.cs
- * PROJECT		         : KanbanSimulation - Assembly Line Display
+ * PROJECT		         : KanbanSimulation - AssemblyLineDisplay
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
  * FIRST VERSION         : 2026-04-09
- * DESCRIPTION	         : The purpose of this class is to .
+ * DESCRIPTION	         : The purpose of this class is to display real-time Kanban production
+ *                         statistics retrieved from the database.
  */
 
 using System.Text;
@@ -30,20 +31,29 @@ namespace ConfigurationTool
     /// </summary>
     public partial class MainWindow : Window
     {
+        //Database connection string retrieved form cofig file
         private readonly string connectionString;
+        
+        //Configuration helper for reading App.config values
         private readonly Config config;
+
+        //Timer used to auto-refresh Kanban data
         private readonly DispatcherTimer timer;
+
+        //Service used to retrieve Kanban data from database
         private readonly KanbanService service;
 
         //Constants
         private const int REFRESH_RATE_SECONDS = 1;
-
         public MainWindow()
         {
             InitializeComponent();
             config = new Config();
 
+            //Retrieve connectiong string from App.config
             string? conn = config.GetConnstring();
+
+            //Validate conneciton string exists
 			if (string.IsNullOrWhiteSpace(conn))
 			{
 				MessageBox.Show(
@@ -64,18 +74,30 @@ namespace ConfigurationTool
             timer.Tick += Timer_Tick;
             timer.Start();
 
+            //Load data immedietly when application starts
             _ = LoadKanbanData();
         }
 
+        /*
+         * FUNCTION    : Timer_Tick
+         * DESCRIPTION : Triggered each time timer interval elapses.
+         *               Refreshes Kanban dashboard data.
+         */
         private async void Timer_Tick(object sender, EventArgs e)
         {
             await LoadKanbanData();
         }
 
+        /*
+         * FUNCTION    : LoadKanbanData
+         * DESCRIPTION : Retrieves latest Kanban statistics and updates UI text.
+         */
         private async Task LoadKanbanData()
         { 
+            //Retrieve dashboard values from service
             KanbanData data = await service.GetKanbanData();
 
+            //Calculated yield
             decimal yield = 0;
 
             if (data.Completed > 0)
@@ -83,6 +105,7 @@ namespace ConfigurationTool
                 yield = ((decimal)(data.Pass) / data.Completed) * 100;
             }
            
+            //Update UI text fields with latest values
             txtOrderQty.Text = "Order Quantity: " + data.OrderQuantity;
             txtCompleted.Text = "Total Lamps: " + data.Completed;
             txtDefects.Text = "Lamps with Defects: " + data.Defects;

@@ -1,6 +1,6 @@
 ﻿/*
- * FILE			         : ConfigurationService.cs
- * PROJECT		         : KanbanSimulation - Assembly Line Display
+ * FILE			         : KanbanService.cs
+ * PROJECT		         : KanbanSimulation - AssemblyLineDisplay
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
  * FIRST VERSION         : 2026-04-10
  * DESCRIPTION	         : The purpose of this class is to retrieve configuration settings
@@ -27,9 +27,15 @@ namespace ConfigurationTool.Services
         private readonly string connectionString;
         private AssemblyLineData data;
 
+        /*
+        * FUNCTION	    : KanbanService
+        * DESCRIPTION	: Initializes service with database connection stirng.
+        */
         public KanbanService(string connectionString)
         {
             this.connectionString = connectionString;
+
+            //Initialize database access helper
             data = new AssemblyLineData(connectionString);
         }
 
@@ -41,13 +47,25 @@ namespace ConfigurationTool.Services
         */
 		public async Task<KanbanData> GetKanbanData()
         {
+            // Create Kanban data object and populate with database values
             KanbanData kanbanData = new KanbanData()
             {
+                // Target production quantity
                 OrderQuantity = await data.GetOrderQuantityConfig(),
+
+                // Total Completed lamps (pass + fail)
                 Completed = await data.GetTotalLampCount(),
+
+                // Successfully completed lamps
                 Pass = await data.GetCompletedLampsSuccessQuantity(),
+
+                // Defective completed lamps
                 Defects = await data.GetDefectLampsFailQuantity(),
+
+                // Number of active workstations
                 StationsRunning = await data.GetRunningStationsCount(),
+
+                // Lamps currently being assembled
                 InProgress = await data.GetInProgressLampCount()
             };
 

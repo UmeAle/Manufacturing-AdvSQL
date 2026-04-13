@@ -1,6 +1,6 @@
 ﻿/*
  * FILE			         : KanbanData.cs
- * PROJECT		         : KanbanSimulation - Assembly Line Display
+ * PROJECT		         : KanbanSimulation - AssemblyLineDisplay
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
  * FIRST VERSION         : 2026-04-10
  * DESCRIPTION	         : The purpose of this class is to represent a data model to store
