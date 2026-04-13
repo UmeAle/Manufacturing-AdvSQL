@@ -1,4 +1,14 @@
-﻿using System.Text;
+﻿/*
+ * FILE			         : MainWindow.xaml.cs
+ * PROJECT		         : KanbanSimulation - WorkstationAndonDisplay
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-11
+ * DESCRIPTION	         : The purpose of this class is to display real-time 
+ *                         workstation inventory levels and indicates when runner
+ *                         assistance is required.
+ */
+
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -21,22 +31,36 @@ namespace RunnerDisplay
     /// </summary>
     public partial class MainWindow : Window
     {
+        //Database connection string
         private readonly string? connectionString;
+
+        //Reads connection stirng form App.config
         private readonly Config config;
+
+        //Database access helper
         private readonly Data data;
+
+        //Timer for auto-refresh
         private readonly DispatcherTimer timer;
+
+        //Workstation identifier 
         private readonly string stationCode;
+
+        //Prevents overlapping refresh calls 
         private bool isRefreshing = false;
 
         public MainWindow(string stationCode)
         {
             InitializeComponent();
             this.stationCode = stationCode;
+
+            //Display workstation title
             StationCodeText.Text = $"WORKSTATION {stationCode.ToUpper()} ANDON DISPLAY";
             config = new Config();
 
             connectionString = config.GetConnstring();
 
+            //Validate connection string 
             if (connectionString == null)
             {
                 MessageBox.Show(
@@ -48,6 +72,7 @@ namespace RunnerDisplay
                 return;
 			}
 
+            // Initializes database helper 
 			data = new Data(connectionString);
 
             // Timer found here: https://stackoverflow.com/questions/24210046/c-sharp-wpf-how-to-auto-refresh-the-ui-after-run-it
@@ -59,13 +84,23 @@ namespace RunnerDisplay
             _ = RefreshAndonDisplay();
         }
 
+        /*
+         * FUNCTION    : Timer_Tick
+         * DESCRIPTION : Refreshes workstation inventory display.
+         */
         private async void Timer_Tick(object? sender, EventArgs e)
         {
             await RefreshAndonDisplay();
         }
 
+        /*
+         * FUNCTION    : RefreshAndonDisplay
+         * DESCRIPTION : Retrieves workstation inventory data
+         *               and updates UI elements.
+         */
         private async Task RefreshAndonDisplay()
         {
+            //Prevent overlapping refresh calls
             if (isRefreshing)
             {
                 return;
@@ -74,6 +109,8 @@ namespace RunnerDisplay
             try
             {
                 isRefreshing = true;
+
+                //Retrieve workstation inventory 
                 List<AndonData> parts = await data.GetAndonData(stationCode);
                 UpdateUi(parts);
             }
@@ -88,6 +125,11 @@ namespace RunnerDisplay
             }
         }
 
+        /*
+         * FUNCTION    : UpdateUi
+         * DESCRIPTION : Updates progress bars and runner signal
+         *               based on part inventory levels.
+         */
         private void UpdateUi(List<AndonData> parts)
         {
             if (parts.Count == 0)
@@ -136,12 +178,14 @@ namespace RunnerDisplay
                         break;
                 }
 
+                // If any bin is low, runner assistance is required 
                 if (part.IsLow)
                 {
                     runnerNeeded = true;
                 }
             }
 
+            // Change signal colour
             RunnerSignal.Fill = runnerNeeded ? Brushes.Red : Brushes.Green;
         }
     }
