@@ -50,12 +50,33 @@ namespace WorkstationSimulationWindow.Services
 				// Reserve parts and insert in_progress row
 				int lampID = await data.StartLampAssembly(workstationID, finalAssemblyTime);
 
-				await Task.Delay(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale, cancellationToken);
+				try
+				{
+					int millisecondsDelay = (int)Math.Round(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale);
 
-				string lampStatus = CreateLampStatus(experienceLevel, configData);
+					await Task.Delay(250, cancellationToken);
+					//await Task.Delay(millisecondsDelay, cancellationToken);
 
-				await data.CompleteLampAssembly(lampID, lampStatus);
+					string lampStatus = CreateLampStatus(experienceLevel, configData);
+
+					await data.CompleteLampAssembly(lampID, lampStatus);
+				}
+				catch (OperationCanceledException)
+				{
+					await data.CancelLampAssembly(lampID);
+					throw;
+				}
 			}
+		}
+
+		public async Task<bool> IsOrderComplete()
+		{
+			ConfigData configData = await data.GetConfigData();
+
+			int orderQuantity = configData.OrderQuantity;
+			int completed = await data.GetTotalLampCount();
+
+			return completed >= orderQuantity;
 		}
 
 		/*

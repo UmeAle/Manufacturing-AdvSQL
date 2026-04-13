@@ -21,6 +21,63 @@ namespace WorkstationSimulationWindow.Database
 			this.connectionString = connectionString;
 		}
 
+		public async Task CancelLampAssembly(int lampID)
+		{
+			try
+			{
+				using (SqlConnection conn = new SqlConnection(connectionString))
+				{
+					await conn.OpenAsync();
+
+					string query = @"
+						DELETE FROM LampAssembly
+						WHERE LampID = @LampID
+						AND Status = 'in_progress';";
+
+					using (SqlCommand cmd = new SqlCommand(query, conn))
+					{
+						cmd.Parameters.AddWithValue("@LampID", lampID);
+
+						int rowsAffected = await cmd.ExecuteNonQueryAsync();
+
+						if (rowsAffected != 1)
+						{
+							throw new Exception($"Failed to cancel lamp ID '{lampID}'.");
+						}
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception($"Failed to cancel lamp assembly for lamp ID '{lampID}'.", ex);
+			}
+		}
+
+		public async Task<int> GetTotalLampCount()
+		{
+			try
+			{
+				using (SqlConnection conn = new SqlConnection(connectionString))
+				{
+					await conn.OpenAsync();
+
+					string query = @"
+                        SELECT COUNT(*)
+                        FROM LampAssembly
+                        WHERE Status LIKE 'completed%';";
+
+					using (SqlCommand cmd = new SqlCommand(query, conn))
+					{
+						return Convert.ToInt32(await cmd.ExecuteScalarAsync());
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception("Failed to get total lamp count.", ex);
+			}
+		}
+
 		public async Task<ConfigData> GetConfigData()
 		{
 			ConfigData configData = new ConfigData();
@@ -49,7 +106,7 @@ namespace WorkstationSimulationWindow.Database
 								switch (key)
 								{
 									case "TimeScale":
-										configData.TimeScale = Convert.ToInt32(value);
+										configData.TimeScale = Convert.ToDecimal(value);
 										break;
 
 									case "OrderQuantity":

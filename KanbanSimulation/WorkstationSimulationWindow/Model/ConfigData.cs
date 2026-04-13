@@ -8,7 +8,7 @@ namespace WorkstationSimulationWindow.Model
 {
 	internal class ConfigData
 	{
-		public int TimeScale { get; set; }
+		public decimal TimeScale { get; set; }
 		public int OrderQuantity { get; set; }
 		public int LowBinThreshold { get; set; }
 		public int RunnerRefillIntervalMinutes { get; set; }
