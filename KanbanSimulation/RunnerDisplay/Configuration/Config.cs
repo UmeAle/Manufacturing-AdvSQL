@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Configuration;
 
-namespace RunnerDisplay
+namespace RunnerDisplay.Configuration
 {
     internal class Config
     {
@@ -15,9 +15,9 @@ namespace RunnerDisplay
         *                 
         * RETURNS		: string connString         : The parsed connection string
         */
-        public string GetConnstring()
+        public string? GetConnstring()
         {
-            string connString = ConfigurationManager.ConnectionStrings["AssemblyDatabaseConnection"]?.ConnectionString;
+            string? connString = ConfigurationManager.ConnectionStrings["AssemblyDatabaseConnection"]?.ConnectionString;
 
             if (string.IsNullOrEmpty(connString))
             {

@@ -10,6 +10,9 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Threading.Tasks;
+using WorkstationAndonDisplay.Database;
+using WorkstationAndonDisplay.Config;
+using WorkstationAndonDisplay.Model;
 
 namespace RunnerDisplay
 {

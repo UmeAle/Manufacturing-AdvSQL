@@ -6,8 +6,9 @@ using System.Threading.Tasks;
 using System.Data.SqlClient;
 using Microsoft.Data.SqlClient;
 using System.Runtime.CompilerServices;
+using WorkstationAndonDisplay.Model;
 
-namespace RunnerDisplay
+namespace WorkstationAndonDisplay.Database
 {
     internal class Data
     {
@@ -35,7 +36,7 @@ namespace RunnerDisplay
                 {
                     cmd.Parameters.AddWithValue("@StationCode", workstationCode);
 
-                    conn.Open();
+                    await conn.OpenAsync();
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
@@ -73,7 +74,7 @@ namespace RunnerDisplay
             {
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    conn.Open();
+                    await conn.OpenAsync();
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {

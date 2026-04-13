@@ -23,11 +23,13 @@ namespace RunnerDisplay.Services
 {
     class RunnerService
     {
+        private readonly AlertData data;
         private string connectionString;
 
         public RunnerService(string connectionString)
         {
             this.connectionString = connectionString;
+            data = new AlertData(connectionString);
         }
 
         /*
@@ -41,46 +43,11 @@ namespace RunnerDisplay.Services
          * RETURNS      : List<AndonItem> - A list of alert objects containing workstation name,
          *                part name, and current inventory count.
          */
-        public List<AlertItem> GetAlerts()
+        public async Task<List<AlertItem>> GetAlerts()
         {
             List<AlertItem> alerts = new List<AlertItem>();
 
-            using (SqlConnection conn = new SqlConnection(DatabaseConnection.ConnectionString))
-            {
-                conn.Open();
-
-                
-                // SQL QUERY
-                // Retrieves bins that are below required inventory levels.
-                // vw_LowBins view already filters bins considered low stock.
-                // JOIN used to get readable workstation code.
-                string query = @"SELECT w.StationCode, lb.PartName, lb.CurrentCount
-                                 FROM vw_LowBins lb  
-                                 JOIN Workstation w
-                                 ON lb.WorkstationID = w.WorkstationID
-                                 ORDER BY w.StationCode";
-
-                SqlCommand cmd = new SqlCommand(query, conn);
-
-                //Execute query and read results row by row
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        // Each object represents one alert on the Andon display
-                        alerts.Add(new AlertItem
-                        {
-                            Workstation = reader["StationCode"].ToString(),
-
-                            //Name of part that is running low
-                            PartName = reader["PartName"].ToString(),
-
-                            // Current quantity remaining in bin
-                            CurrentCount = (int)reader["CurrentCount"],
-                        });
-                    }
-                }
-             }
+            alerts = await data.QueryAlerts();
 
             //Return completed list of alerts
             return alerts;

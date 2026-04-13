@@ -23,7 +23,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using RunnerDisplay.Services;
 using RunnerDisplay.Model;
-using System;
+using RunnerDisplay.Configuration;
 
 namespace RunnerDisplay
 {
@@ -78,7 +78,7 @@ namespace RunnerDisplay
             timer.Start();
 
             //Load Alerts
-            LoadAlerts();
+            _ = LoadAlerts();
         }
 
         /*
@@ -89,9 +89,9 @@ namespace RunnerDisplay
          *                EventArgs e - event arguments
          * RETURNS      : NONE
          */
-        private void Timer_Tick(object sender, EventArgs e)
+        private async void Timer_Tick(object sender, EventArgs e)
         {
-            LoadAlerts();
+            await LoadAlerts();
         }
 
         /*
@@ -103,12 +103,12 @@ namespace RunnerDisplay
          * PARAMETERS   : NONE
          * RETURNS      : NONE
          */
-        private void LoadAlerts()
+        private async Task LoadAlerts()
         {
             RunnerService service = new RunnerService(connectionString);
 
             //Retrieve list of active alerts from database
-            List<AlertItem> alerts = service.GetAlerts();
+            List<AlertItem> alerts = await service.GetAlerts();
 
             //Clear existing items in UI list before refreshing 
             alertList.Items.Clear();
