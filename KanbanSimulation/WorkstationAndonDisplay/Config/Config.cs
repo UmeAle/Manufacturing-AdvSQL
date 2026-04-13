@@ -15,9 +15,9 @@ namespace WorkstationAndonDisplay.Config
         *                 
         * RETURNS		: string connString         : The parsed connection string
         */
-        public string GetConnstring()
+        public string? GetConnstring()
         {
-            string connString = ConfigurationManager.ConnectionStrings["AssemblyDatabaseConnection"]?.ConnectionString;
+            string? connString = ConfigurationManager.ConnectionStrings["AssemblyDatabaseConnection"]?.ConnectionString;
 
             if (string.IsNullOrEmpty(connString))
             {
