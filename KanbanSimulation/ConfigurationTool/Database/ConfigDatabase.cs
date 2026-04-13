@@ -1,4 +1,13 @@
-﻿using ConfigurationTool.Model;
+﻿/*
+ * FILE			         : ConfigDatabase.cs
+ * PROJECT		         : KanbanSimulation - ConfigurationTool
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-11
+ * DESCRIPTION	         : The purpose of this class is to retrieve and update
+ *						   configurations settings stored in the database.
+ */
+
+using ConfigurationTool.Model;
 using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
@@ -12,7 +21,12 @@ namespace ConfigurationTool.Database
 	{
 		private string connectionString;
 
-		public ConfigDatabase(string connectionString)
+        /*
+         * FUNCTION	    : ConfigDatabase
+         * DESCRIPTION	: Handles database operations related to
+         *				  configuration settings
+         */
+        public ConfigDatabase(string connectionString)
 		{
 			this.connectionString = connectionString;
 		}

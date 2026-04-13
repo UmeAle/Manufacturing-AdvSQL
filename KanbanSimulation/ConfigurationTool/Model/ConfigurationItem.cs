@@ -1,6 +1,6 @@
 ﻿/*
  * FILE			         : ConfigurationItem.cs
- * PROJECT		         : KanbanSimulation - Configuration Tool
+ * PROJECT		         : KanbanSimulation - ConfigurationTool
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
  * FIRST VERSION         : 2026-03-11
  * DESCRIPTION	         : The purpose of this class is to define the Configuration model class.

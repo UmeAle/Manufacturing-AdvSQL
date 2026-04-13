@@ -44,7 +44,10 @@ namespace ConfigurationTool
             InitializeComponent();
             config = new Config();
 
-			string conn = config.GetConnstring();
+            //Retrieve connectiong string from App.config
+            string conn = config.GetConnstring();
+
+            //Validate connection string exists
 			if (string.IsNullOrWhiteSpace(conn))
 			{
 				MessageBox.Show(
@@ -73,6 +76,7 @@ namespace ConfigurationTool
         {
             try
             {
+                //Bind configuration list to DataGrid
                 ConfigGrid.ItemsSource = await service.GetConfiguration();
             }
             catch (Exception ex)
@@ -83,29 +87,6 @@ namespace ConfigurationTool
                     MessageBoxButton.OK);
                 Close();
             }
-
-            //Temporary fake data for testing
-            //ConfigGrid.ItemsSource = new List<ConfigurationItem>
-            //{
-            //    new ConfigurationItem
-            //    {
-            //        ConfigKey="HarnessCapacity",
-            //        ConfigValue="55",
-            //        Description="Harness bin capacity"
-            //    },
-            //    new ConfigurationItem
-            //    {
-            //        ConfigKey="ReflectorCapacity",
-            //        ConfigValue="35",
-            //        Description="Reflector bin capacity"
-            //    },
-            //    new ConfigurationItem
-            //    {
-            //        ConfigKey="SimulationSpeed",
-            //        ConfigValue="1",
-            //        Description="Simulation speed"
-            //    }
-            //};
         }
 
 		/*
@@ -120,6 +101,7 @@ namespace ConfigurationTool
 		{
 			try
 			{
+                //Retrieve edited values from DataGrid
 				List<ConfigurationItem> items = ConfigGrid.ItemsSource as List<ConfigurationItem>;
 
 				if (items == null)
@@ -128,6 +110,7 @@ namespace ConfigurationTool
 					return;
 				}
 
+                //Save updates to database
 				await service.SaveConfiguration(items);
 
 				MessageBox.Show("Configuration updated successfully.");

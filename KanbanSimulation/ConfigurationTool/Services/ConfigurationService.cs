@@ -1,6 +1,6 @@
 ﻿/*
  * FILE			         : ConfigurationService.cs
- * PROJECT		         : KanbanSimulation - Configuration Tool
+ * PROJECT		         : KanbanSimulation - ConfigurationTool
  * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
  * FIRST VERSION         : 2026-03-11
  * DESCRIPTION	         : The purpose of this class is to contain the service responsible
@@ -51,8 +51,16 @@ namespace ConfigurationTool.Services
             return configs;
         }
 
+        /*
+         * FUNCTION	    : SaveConfiguration
+         * DESCRIPTION	: Retrieves all configuration settings from
+         *                the database.
+         * PARAMETERS	: NONE
+         * RETURNS		: List<ConfigurationItem> - containing all configuration values from db.
+         */
         public async Task SaveConfiguration(List<ConfigurationItem> items)
         {
+            //Loop through each configuration item and update database
 			foreach (ConfigurationItem item in items)
 			{
 				await data.UpdateConfiguration(item.ConfigurationKey, item.ConfigurationValue, item.Description);
