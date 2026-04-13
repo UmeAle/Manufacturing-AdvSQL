@@ -148,6 +148,122 @@ namespace WorkstationSimulationWindow.Database
 			return workstations;
 		}
 
+		public async Task ProcessLampAssembly(int workstationID, int assemblyTime, string experienceLevel, string lampStatus)
+		{
+			using (SqlConnection conn = new SqlConnection(connectionString))
+			{
+				await conn.OpenAsync();
+
+				using (SqlTransaction transaction = conn.BeginTransaction())
+				{
+					try
+					{
+						int employeeID = await GetEmployeeIDFromWorkstation(workstationID, conn, transaction);
+
+						await UpdateParts(workstationID, conn, transaction);
+
+						bool inserted = await InsertNewLamp(
+							employeeID,
+							workstationID,
+							lampStatus,
+							assemblyTime,
+							conn,
+							transaction);
+
+						if (!inserted)
+						{
+							throw new Exception("Failed to insert new lamp.");
+						}
+
+						await transaction.CommitAsync();
+					}
+					catch
+					{
+						await transaction.RollbackAsync();
+						throw;
+					}
+				}
+			}
+		}
+
+		/*
+        * FUNCTION	    : InsertNewLamp
+        * DESCRIPTION	: Inserts the record of a newly assembled lamp.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int employeeID            : The ID of the employee who assembled the lamp
+        *                 int workstationID         : Workstation identifier
+        *                 string status             : The outcome of the lamp after the defect rate
+        *                 int assemblyDuration      : The total time of assembly with the multiplier
+        *                 
+        * RETURNS		: A bool which indicates success if 1 row was changed on the database and fail if otherwise
+        */
+		public async Task<bool> InsertNewLamp(int employeeID, int workstationID, string lampStatus, int assemblyDuration, SqlConnection conn, SqlTransaction transaction)
+		{
+			DateTime completedAt = DateTime.UtcNow;
+			DateTime startedAt = completedAt.AddSeconds(-assemblyDuration);
+			try
+			{
+				using (SqlCommand cmd = new SqlCommand("sp_InsertFinishedLamp", conn))
+				{
+					cmd.CommandType = CommandType.StoredProcedure;
+					cmd.Parameters.AddWithValue("@Status", lampStatus);
+					cmd.Parameters.AddWithValue("@EmployeeID", employeeID);
+					cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+					cmd.Parameters.AddWithValue("@AssemblyDuration", assemblyDuration);
+					cmd.Parameters.AddWithValue("@StartedAt", startedAt);
+					cmd.Parameters.AddWithValue("@CompletedAt", completedAt);
+
+					int rowsAffected = await cmd.ExecuteNonQueryAsync();
+
+					return rowsAffected == 1;
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception("Failed to insert new lamp assembly record.", ex);
+			}
+		}
+
+		/*
+        * FUNCTION	    : GetEmployeeIDFromWorkstation
+        * DESCRIPTION	: Gets the ID of employee assigned to the workstation.
+        * PARAMETERS	: string connectionString   : Used to connect to DB
+        *                 int workstationID         : Workstation identifier
+        *                 
+        * RETURNS		: int employeeID            : The ID of employee assigned to the workstation
+        */
+		public async Task<int> GetEmployeeIDFromWorkstation(int workstationID, SqlConnection conn, SqlTransaction transaction)
+		{
+			try
+			{
+				string query = @"SELECT AssignedEmployeeID
+                        FROM Workstation
+                        WHERE WorkstationID = @WorkstationID";
+
+				using (SqlCommand cmd = new SqlCommand(query, conn))
+				{
+					cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+					object result = await cmd.ExecuteScalarAsync();
+
+					if (result == null || result == DBNull.Value)
+					{
+						throw new Exception($"No assigned employee found for workstation ID '{workstationID}'.");
+					}
+
+					if (!int.TryParse(result.ToString(), out int employeeID))
+					{
+						throw new Exception($"Workstation ID '{workstationID}' employee ID is not an integer.");
+					}
+
+					return employeeID;
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception($"Failed to get Employee ID from Workstation ID '{workstationID}'.", ex);
+			}
+		}
+
 		/*
 		* FUNCTION      : UpdateParts
 		* DESCRIPTION   : Validates that the workstation has enough available parts

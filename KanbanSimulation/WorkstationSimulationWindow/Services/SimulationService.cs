@@ -29,7 +29,7 @@ namespace WorkstationSimulationWindow.Services
 			return workstations;
 		}
 
-		public async Task RunSimulation(string workstationID, string experienceLevel)
+		public async Task RunSimulation(int workstationID, string experienceLevel)
 		{
 			ConfigData configData = await data.GetConfigData();
 
@@ -40,24 +40,91 @@ namespace WorkstationSimulationWindow.Services
 
 			while (lampsAssembled < configData.OrderQuantity)
 			{
-				Thread.Sleep(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale); 
+				Thread.Sleep(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale);
+
+				string lampStatus = CreateLampStatus(experienceLevel, configData);
 			}
+		}
+
+		/*
+		* ========================================================================
+		* 
+		* 
+		*							LAMP CREATION PROCESS
+		* 
+		* 
+		* ========================================================================
+		*/
+
+		/*
+        * FUNCTION	    : CreateLampStatus
+        * DESCRIPTION	: Checks the outcome of the created lamp is with
+        *                 employee experience level factored in for defect rates.
+        * PARAMTERS     : string experienceLevel    : Employee experience level
+        * 
+        * RETURNS		: A string based on if the assembly was a success or failure
+        */
+		private string CreateLampStatus(string experienceLevel, ConfigData configData)
+		{
+			Random random = new Random();
+
+			decimal failRate = GetFailureRate(experienceLevel, configData);
+			decimal successRoll = (decimal)random.NextDouble();
+
+			if (successRoll < failRate)
+			{
+				return "completed_fail";
+			}
+
+			return "completed_pass";
+		}
+
+		/*
+        * FUNCTION	    : GetFailureRate
+        * DESCRIPTION	: Gets the defect rate of each employee experience level
+        * PARAMTERS     : string experienceLevel    : Employee experience level
+        * 
+        * RETURNS		: decimal defectRate        : The defect rate of the final product
+        */
+		private decimal GetFailureRate(string experienceLevel, ConfigData configData)
+		{
+			decimal defectRate;
+
+			switch (experienceLevel)
+			{
+				case "new":
+					defectRate = configData.NewDefectRate;
+					break;
+
+				case "experienced":
+					defectRate = configData.ExperiencedDefectRate;
+					break;
+
+				case "super":
+					defectRate = configData.SuperDefectRate;
+					break;
+
+				default:
+					throw new Exception("No employee experience detected.");
+			}
+
+			return defectRate;
 		}
 
 		private int GetWorkerAssemblyTime(string experienceLevel, ConfigData configData)
 		{
 			decimal multiplier = 1.00M;
 
-			switch (experienceLevel)
+			switch (experienceLevel.ToLower())
 			{
-				case "New":
+				case "new":
 					multiplier = configData.NewWorkerTimeMultiplier;
 					break;
 
-				case "Experienced":
+				case "experienced":
 					break;
 
-				case "Super":
+				case "super":
 					multiplier = configData.SuperWorkerTimeMultiplier;
 					break;
 
