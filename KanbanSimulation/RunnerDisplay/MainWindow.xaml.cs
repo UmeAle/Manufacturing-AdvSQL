@@ -105,13 +105,25 @@ namespace RunnerDisplay
          */
 		private async Task LoadAlerts()
 		{
-			RunnerService service = new RunnerService(connectionString);
+			try
+			{
+				RunnerService service = new RunnerService(connectionString);
 
-			//Retrieve list of active alerts from database
-			List<AlertItem> alerts = await service.GetAlerts();
+				//Retrieve list of active alerts from database
+				List<AlertItem> alerts = await service.GetAlerts();
 
-			//Clear existing items in UI list before refreshing 
-			alertList.ItemsSource = alerts;
+				//Clear existing items in UI list before refreshing 
+				alertList.ItemsSource = alerts;
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show($"Error loading alerts: {ex}",
+					"Alert Loading Error",
+					MessageBoxButton.OK);
+
+				Application.Current.Shutdown();
+				return;
+			}
 		}
 
 		private async void btnRefill_Click(object sender, RoutedEventArgs e)
