@@ -73,108 +73,142 @@ KanbanSimulation.sln
 WorkstationSimulation
 3. Run the program
 
-## Step 4 – Provide User Input
-The program will prompt for input. Enter a valid option.
-```
-Select worker type
-[1] Experienced Worker
-[2] New Worker
-[3] Super Worker
-```
+## Step 4 – Run the Full Kanban Simulation
 
-## Simulation Behavior
-During execution, the program:
+The simulation consists of multiple applications that work together.
+You must run them at the same time to see the full Kanban workflow.
 
-Simulates lamp assembly time
-Consumes parts from bins
-Inserts lamp records into database
-Detects low inventory
-Automatically creates restock requests
+Open the solution in Visual Studio:
 
-Example output:
-```
-Workstation 1 assembling lamp for 60 seconds...
-New lamp assembled and record inserted.
-```
+KanbanSimulation.sln
 
-## Refill Cycle Prompt (Runner)
-The simulation includes a refill cycle every 5 minutes.
-To demonstrate the refill prompt immediately:
-1. Open: SimulationService.cs
-2. Locate:
-```
-Thread.Sleep(workerAssemblyTime * MILLISECONDS_PER_SECOND);
-```
-3. Comment out that line
 
-Example prompt:
-```
-A 5-minute timer is about to trigger for the refill cycle with the associated runner.
-Do you want to skip the refill period? (Y/N)
-```
+### 1. Start the Workstation Simulation
+Project:
+WorkstationSimulation
 
-## Check Results in SQL Server
-After running the simulation, verify database updates:
-SELECT * FROM LampAssembly;
-SELECT * FROM Bin;
-SELECT * FROM RestockRequest;
+Run one or more instances to simulate multiple workstations.
 
-# Configuration Values
-Simulation timing is controlled using the Configuration table.
-Example configuration keys:
+Each instance represents one workstation assembling fog lamps.
 
-| Key	Description | Description | 
-| :--- | ---: | 
-| AssemblyTimeBaseline | 	Base assembly time |
-| ExperiencedMultiplier | 	Experienced worker speed | 
-| NewMultiplier	 | 	Slower worker speed | 
-| SuperMultiplier	 | 	Faster worker speed | 
-Values can be edited using the Configuration Tool.
+When prompted, choose a worker type:
 
-# Project Structure
-### ConfigurationTool
+[1] Experienced Worker  
+[2] New Worker  
+[3] Super Worker  
+
+Each running instance will:
+- Consume parts from bins
+- Insert LampAssembly records into the database
+- Trigger low inventory conditions
+
+
+### 2. Start the Workstation Andon Display
+Project:
+WorkstationAndonDisplay
+
+When prompted, enter the workstation code to monitor.
+Example:
+WS01
+
+Open one Andon display per workstation.
+
+IMPORTANT:
+The workstation code must match the workstation used in the simulation.
+
+Example:
+If running 2 workstation simulations:
+WS01 and WS02
+
+Open:
+2 Andon Display windows
+Select WS01 and WS02 respectively.
+
+The Andon display shows:
+- Current part quantities
+- Bin capacity levels
+- Red runner signal when parts are low
+
+
+### 3. Start the Runner Display
+Project:
+RunnerDisplay
+
+The Runner display shows bins that require refilling.
+
+The runner window will:
+- List all active restock requests
+- Allow the user to click "Refill"
+- Update bin quantities in the database
+
+
+### 4. Start the Kanban Display
+Project:
+AssemblyLineDisplay (KanbanDisplay)
+
+Displays overall production status:
+
+Shows:
+- Order Quantity
+- Total Lamps Produced
+- Lamps with Defects
+- Yield %
+- Stations Running
+- Lamps In Progress
+
+This display updates automatically every second.
+
+
+### 5. (Optional) Start the Configuration Tool
+Project:
+ConfigurationTool
+
 Allows editing simulation settings stored in the database.
 
-### WorkstationSimulation
-Simulates fog lamp production and updates the database.
+Examples:
+- assembly timing
+- worker speed multipliers
+- order quantity
 
-## Notes
-- Multiple instances of WorkstationSimulation can be run to simulate multiple assembly stations.
-- Database must be created before running the simulation.
-- Simulation speed can be adjusted through configuration values.
+Changes take effect immediately in the simulation.
+
 
 ---
-# Assignment Requirements
-1) A database schema must be developed and implemented representing the database used to support this solution. This must include a configuration table to allow for full configuration of parameters for the simulation. One important parameter will be tocontrol the time scale of the simulation (ie how you represent an hour or minute of real time).
 
-2) Stored procedures, triggers, views and functions should be designed (as appropriate) and created to support all possible activities from within the database.
+## Recommended Startup Order
 
-3) A C# program must be created to represent a single workstation. The purpose of this program is to provide the simulated timing surrounding the creation of a fog lamp. This program may run multiple times simultaneously. For example, three running at the same time would represent the current manual system.
+1. Run ConfigurationTool (optional)
+2. Run WorkstationSimulation (1 or more instances)
+3. Run WorkstationAndonDisplay for each workstation
+4. Run RunnerDisplay
+5. Run AssemblyLineDisplay (Kanban)
 
-4) A C# program must be created to display a graphic representation of the part counts and status of a single workstation (Andon display) in real time. This visualization must also show a signal for the “runner” to replenish part counts. The number of instances of this program must match the number of workstations running. This visualization must be separate from the simulation in part 3 above.
+---
 
-5) A C# program to display the status of the entire assembly line in real time. This would be in the form of a conventional Kanban display with Order amount, in process amount, number produced and yield. You may also show other information that you see fit to display. The order amount is somewhat arbitrary for the simulation and can be part of the configuration. In reality, this order amount would be provided by another system. You do not have to implement the other system.
+## Example Demo Setup
 
-6) A C# program to display station status for the runner. This should identify the bins that need replacement. User interface is important.
+Run the following programs:
 
-7) A C# program to maintain the configuration table data. The configuration editor should be scalable and can be as simple as an interactive data grid.
+WorkstationSimulation (2 instances)
+WorkstationAndonDisplay → WS01
+WorkstationAndonDisplay → WS02
+RunnerDisplay
+AssemblyLineDisplay
+ConfigurationTool
 
-8) You must design the system so multiple computers can be used. For example, each workstation, the assembly system, the runner application, and the database may all be on separate computers.
+You should see:
 
-9) The simulations must be separate from the other applications. The intention is to just switch out the simulation and have the system working with the live assembly line with only configuration changes
+Workstations consuming parts  
+Andon displays showing bin levels  
+Runner display showing refill requests  
+Kanban display showing production totals  
 
-### Database Schema
-![DB Schema](https://github.com/UmeAle/Manufacturing-AdvSQL/blob/main/AdvancedSQL_Milestone1.png)
+---
 
-### Milestone 1
-- Database design complete
-- Implementation of Configuration table complete
-- Configuration tool complete
-- Submit diagrams for database design, script for configuration table and solution for Configuration tool
+## Important Notes
 
-### MILESTONE 2
-- Database implemented with any changes recommended from Milestone 1
-- Simulation complete
-- Does not include visualizations
-- Submit scripts for the database, and solutions for Configuration tool, and workstation
-simulation
+• Each workstation must have its own Andon display window  
+• Workstation codes must match across applications  
+• All applications must use the same database connection string  
+• Database must be created before running the programs  
+• Multiple workstation simulations can run simultaneously

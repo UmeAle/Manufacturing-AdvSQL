@@ -1,4 +1,13 @@
-﻿using System;
+﻿/*
+ * FILE			         : Data.cs
+ * PROJECT		         : KanbanSimulation - WorkstationAndonDisplay
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-11
+ * DESCRIPTION	         : The purpose of this class is to retrieve workstation inventory data
+ *                         for the Andon Display.
+ */
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,15 +23,25 @@ namespace WorkstationAndonDisplay.Database
     {
         private string connectionString;
 
+        /*
+         * FUNCTION    : Data (Constructor)
+         * DESCRIPTION : Intializes database access with connection string.
+         */
         public Data(string connectionString)
         {
             this.connectionString = connectionString;
         }
 
+        /*
+        * FUNCTION    : GetAndonData
+        * DESCRIPTION : Retrieves part inventory data for a specific
+        *               workstation using vw_AndonDisplay view.
+        */
         public async Task<List<AndonData>> GetAndonData(string workstationCode)
         {
             List<AndonData> rows = new List<AndonData>();
 
+            //SQL Query retrives inventory and low-level indicators
             string query = @"
                 SELECT WorkstationID, StationCode, PartID, PartName,
                        CurrentCount, MaxCapacity, LowThreshold, IsLow
@@ -34,12 +53,14 @@ namespace WorkstationAndonDisplay.Database
             {
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    //Parameter prevents SQL injection
                     cmd.Parameters.AddWithValue("@StationCode", workstationCode);
 
                     await conn.OpenAsync();
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
+                        //Convert database rows into AndonData objects
                         while (await reader.ReadAsync())
                         {
                             AndonData part = new AndonData();
@@ -61,6 +82,11 @@ namespace WorkstationAndonDisplay.Database
             return rows;
         }
 
+        /*
+        * FUNCTION    : GetWorkstationCodes
+        * DESCRIPTION : Retrieve all workstation codes for 
+        *               selectio in the UI
+        */
         public async Task<List<string>> GetWorkstationCodes()
         {
             List<string> workstationCodes = new List<string>();
