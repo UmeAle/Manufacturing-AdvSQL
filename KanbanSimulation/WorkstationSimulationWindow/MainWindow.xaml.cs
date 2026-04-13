@@ -60,9 +60,26 @@ namespace WorkstationSimulationWindow
 			cmbWorkstationSelect.SelectedIndex = 0;
 		}
 
-		private void btnRun_Click(object sender, RoutedEventArgs e)
+		private async void btnRun_Click(object sender, RoutedEventArgs e)
 		{
+			if (cmbWorkstationSelect.SelectedValue == null)
+			{
+				MessageBox.Show("Please select a workstation.",
+					"Selection Error",
+					MessageBoxButton.OK);
 
+				return;
+			}
+
+			try
+			{
+				int workstationID = Convert.ToInt32(cmbWorkstationSelect.SelectedValue);
+
+			}
+			catch (Exception ex)
+			{
+
+			}
 		}
 
 		private void btnStop_Click(object sender, RoutedEventArgs e)

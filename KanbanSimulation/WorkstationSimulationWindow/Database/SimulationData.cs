@@ -18,6 +18,33 @@ namespace WorkstationSimulationWindow.Database
 			this.connectionString = connectionString;
 		}
 
+		public async Task<ConfigData> GetConfigData()
+		{
+			ConfigData configData = new ConfigData();
+
+			try
+			{
+				using (SqlConnection conn = new SqlConnection(connectionString))
+				{
+					string query = @"
+						SELECT 
+							ConfigurationKey,
+							ConfigurationValue
+						FROM Configuration
+						ORDER BY ConfigurationKey";
+					using (SqlCommand cmd = new SqlCommand(query, conn))
+					{
+						using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+						{
+							while (await reader.ReadAsync())
+							{
+
+							}
+						}
+					}
+				}
+		}
+
 		public async Task<List<WorkstationData>> GetWorkstationData()
 		{
 			List<WorkstationData> workstations = new List<WorkstationData>();

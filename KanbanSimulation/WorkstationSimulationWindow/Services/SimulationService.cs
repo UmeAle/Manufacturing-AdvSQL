@@ -27,5 +27,10 @@ namespace WorkstationSimulationWindow.Services
 
 			return workstations;
 		}
+
+		public async Task RunSimulation(string workstationID, string exprienceLevel)
+		{
+
+		}
  	}
 }

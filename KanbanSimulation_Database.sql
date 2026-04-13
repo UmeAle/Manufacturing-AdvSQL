@@ -175,12 +175,19 @@ BEGIN
 END
 GO
 
--- TEST CONFIGURATION SETTINGS
-INSERT INTO Configuration (ConfigurationKey, ConfigurationValue) VALUES 
-('AssemblyTimeBaseline', '60'),
-('ExperiencedMultiplier', '1.0'),
-('NewMultiplier', '1.5'),
-('SuperMultiplier', '0.85');
+-- TEST CONFIGURATION SETTINGS WITH DESCRIPTION
+INSERT INTO Configuration (ConfigurationKey, ConfigurationValue, Description) VALUES
+('TimeScale', '30', 'How many seconds pass per simulated seconds'),
+('OrderQuantity', '100', 'Total lamps to produce'),
+('LowBinThreshold', '5', 'Notify runner when bin reaches this amount'),
+('RunnerRefillIntervalMinutes', '5', 'Runner refill cycle in simulated minutes'),
+('ExperiencedAssemblySeconds', '60', 'Base assembly time for experienced worker'),
+('NewWorkerTimeMultiplier', '1.5', 'New worker takes 50 percent longer'),
+('AssemblyVariancePercent', '10', 'Assembly time variance percent'),
+('SuperWorkerTimeMultiplier', '0.85', 'Super worker takes 15 percent less time'),
+('NewDefectRate', '0.0085', 'Defect rate for new worker'),
+('ExperiencedDefectRate', '0.005', 'Defect rate for experienced worker'),
+('SuperDefectRate', '0.0015', 'Defect rate for super worker');
 
 -- TEST DATA FOR MILESTONE 2 SIMULATION
 
