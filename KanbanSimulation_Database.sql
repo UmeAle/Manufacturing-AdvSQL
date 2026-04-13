@@ -321,8 +321,10 @@ CREATE OR ALTER PROCEDURE sp_InsertFinishedLamp
 	@CompletedAt DATETIME
 AS
 BEGIN
-    INSERT INTO 
-        LampAssembly (Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
+    SET NOCOUNT ON;
+
+    INSERT INTO LampAssembly
+        (Status, AssemblingEmployeeID, WorkstationID, AssemblyDurationInSeconds, AssemblyStartedAt, AssemblyCompletedAt)
 	VALUES
         (@Status, @EmployeeID, @WorkstationID, @AssemblyDuration, @StartedAt, @CompletedAt);
 END
@@ -426,15 +428,5 @@ SELECT * FROM Bin;
 SELECT * FROM Workstation;
 SELECT * FROM Configuration;
 SELECT * FROM RestockRequest;
-
--- insert order quantity once
-IF NOT EXISTS (
-    SELECT * FROM Configuration 
-    WHERE ConfigurationKey = 'OrderQuantity'
-)
-BEGIN
-    INSERT INTO Configuration (ConfigurationKey, ConfigurationValue, Description)
-    VALUES ('OrderQuantity', '100', 'Total lamps to produce');
-END
 GO
 

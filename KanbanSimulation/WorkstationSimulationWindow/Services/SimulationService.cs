@@ -15,7 +15,7 @@ namespace WorkstationSimulationWindow.Services
 		private SimulationData data;
 		private bool isRunning = false;
 
-		public SimulationService(string connectionString, ConfigData configData)
+		public SimulationService(string connectionString)
 		{
 			this.connectionString = connectionString;
 			data = new SimulationData(connectionString);
@@ -30,30 +30,30 @@ namespace WorkstationSimulationWindow.Services
 			return workstations;
 		}
 
-		public async Task RunSimulationLoop(int workstationID, string experienceLevel)
+		public async Task RunSimulationLoop(int workstationID, string experienceLevel, CancellationToken cancellationToken)
 		{
-			isRunning = true;
-
-			while (isRunning)
+			while (!cancellationToken.IsCancellationRequested)
 			{
 				bool canAssemble = await data.CanAssembleLamp(workstationID);
 
 				if (!canAssemble)
 				{
-					await Task.Delay(250);
+					await Task.Delay(250, cancellationToken);
 					continue;
 				}
 
 
 				ConfigData configData = await data.GetConfigData();
 
-			int baseAssemblyTime = GetWorkerAssemblyTime(experienceLevel, configData);
-			int finalAssemblyTime = ApplyVariance(baseAssemblyTime, configData.AssemblyVariancePercent);
+				int baseAssemblyTime = GetWorkerAssemblyTime(experienceLevel, configData);
+				int finalAssemblyTime = ApplyVariance(baseAssemblyTime, configData.AssemblyVariancePercent);
 
-			Thread.Sleep(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale);
+				await Task.Delay(250);
+				// await Task.Delay(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale, cancellationToken);
 
-			string lampStatus = CreateLampStatus(experienceLevel, configData);
-			await data.ProcessLampAssembly(workstationID, finalAssemblyTime, experienceLevel, lampStatus);
+				string lampStatus = CreateLampStatus(experienceLevel, configData);
+				await data.ProcessLampAssembly(workstationID, finalAssemblyTime, experienceLevel, lampStatus);
+			}
 		}
 
 		/*

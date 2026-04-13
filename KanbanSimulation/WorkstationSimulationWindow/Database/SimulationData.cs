@@ -29,6 +29,8 @@ namespace WorkstationSimulationWindow.Database
 			{
 				using (SqlConnection conn = new SqlConnection(connectionString))
 				{
+					await conn.OpenAsync();
+
 					string query = @"
 						SELECT 
 							ConfigurationKey,
@@ -46,7 +48,7 @@ namespace WorkstationSimulationWindow.Database
 
 								switch (key)
 								{
-									case "SimulationTimeScale":
+									case "TimeScale":
 										configData.TimeScale = Convert.ToInt32(value);
 										break;
 
@@ -225,7 +227,7 @@ namespace WorkstationSimulationWindow.Database
 			DateTime startedAt = completedAt.AddSeconds(-assemblyDuration);
 			try
 			{
-				using (SqlCommand cmd = new SqlCommand("sp_InsertFinishedLamp", conn))
+				using (SqlCommand cmd = new SqlCommand("sp_InsertFinishedLamp", conn, transaction))
 				{
 					cmd.CommandType = CommandType.StoredProcedure;
 					cmd.Parameters.AddWithValue("@Status", lampStatus);
@@ -235,9 +237,9 @@ namespace WorkstationSimulationWindow.Database
 					cmd.Parameters.AddWithValue("@StartedAt", startedAt);
 					cmd.Parameters.AddWithValue("@CompletedAt", completedAt);
 
-					int rowsAffected = await cmd.ExecuteNonQueryAsync();
+					await cmd.ExecuteNonQueryAsync();
 
-					return rowsAffected == 1;
+					return true;
 				}
 			}
 			catch (Exception ex)
@@ -262,7 +264,7 @@ namespace WorkstationSimulationWindow.Database
                         FROM Workstation
                         WHERE WorkstationID = @WorkstationID";
 
-				using (SqlCommand cmd = new SqlCommand(query, conn))
+				using (SqlCommand cmd = new SqlCommand(query, conn, transaction))
 				{
 					cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
 					object result = await cmd.ExecuteScalarAsync();

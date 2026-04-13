@@ -23,13 +23,14 @@ namespace WorkstationSimulationWindow
 		private readonly Config config;
 		private readonly SimulationService service;
 		private List<WorkstationData> workstations;
+		private CancellationTokenSource? simulationCts;
 		public MainWindow()
 		{
 			InitializeComponent();
 			config = new Config();
 			string? conn = config.GetConnstring();
 
-			if (connectionString == null)
+			if (string.IsNullOrWhiteSpace(conn))
 			{
 				MessageBox.Show(
 					"Please check connection string inside the configuration file.",
@@ -63,29 +64,61 @@ namespace WorkstationSimulationWindow
 
 		private async void btnRun_Click(object sender, RoutedEventArgs e)
 		{
-			if (cmbWorkstationSelect.SelectedValue == null)
+			if (cmbWorkstationSelect.SelectedItem == null)
 			{
 				MessageBox.Show("Please select a workstation.",
 					"Selection Error",
 					MessageBoxButton.OK);
+				return;
+			}
 
+			if (simulationCts != null)
+			{
+				MessageBox.Show("Simulation is already running.",
+					"Run Error",
+					MessageBoxButton.OK);
 				return;
 			}
 
 			try
 			{
-				int workstationID = Convert.ToInt32(cmbWorkstationSelect.SelectedValue);
+				WorkstationData selectedWorkstation = (WorkstationData)cmbWorkstationSelect.SelectedItem;
 
+				int workstationID = selectedWorkstation.WorkstationID;
+				string employeeExperienceLevel = selectedWorkstation.EmployeeExperienceLevel;
+
+				simulationCts = new CancellationTokenSource();
+
+				btnRun.IsEnabled = false;
+				btnStop.IsEnabled = true;
+				cmbWorkstationSelect.IsEnabled = false;
+
+				await service.RunSimulationLoop(
+					workstationID,
+					employeeExperienceLevel,
+					simulationCts.Token);
+			}
+			catch (OperationCanceledException)
+			{
 			}
 			catch (Exception ex)
 			{
-
+				MessageBox.Show(ex.Message,
+					"Simulation Error",
+					MessageBoxButton.OK);
+			}
+			finally
+			{
+				simulationCts = null;
+				btnRun.IsEnabled = true;
+				btnStop.IsEnabled = false;
+				cmbWorkstationSelect.IsEnabled = true;
 			}
 		}
 
 		private void btnStop_Click(object sender, RoutedEventArgs e)
 		{
-
+			simulationCts?.Cancel();
 		}
 	}
 }
