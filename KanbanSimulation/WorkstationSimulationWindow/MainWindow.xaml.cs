@@ -9,6 +9,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using WorkstationAndonDisplay.Config;
+using WorkstationSimulationWindow.Model;
+using WorkstationSimulationWindow.Services;
 
 namespace WorkstationSimulationWindow
 {
@@ -19,6 +21,8 @@ namespace WorkstationSimulationWindow
 	{
 		private string? connectionString;
 		private readonly Config config;
+		private readonly SimulationService service;
+		private List<WorkstationData> workstations;
 		public MainWindow()
 		{
 			InitializeComponent();
@@ -34,6 +38,36 @@ namespace WorkstationSimulationWindow
 				Application.Current.Shutdown();
 				return;
 			}
+
+			service = new SimulationService(connectionString);
+
+
+			Loaded += MainWindow_Loaded;
+		}
+
+		private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+		{
+			await LoadWorkstations();
+		}
+
+		private async Task LoadWorkstations()
+		{
+			workstations = await service.GetWorkstations();
+
+			cmbWorkstationSelect.ItemsSource = workstations;
+			cmbWorkstationSelect.DisplayMemberPath = "DisplayText";
+			cmbWorkstationSelect.SelectedValuePath = "WorkstationID";
+			cmbWorkstationSelect.SelectedIndex = 0;
+		}
+
+		private void btnRun_Click(object sender, RoutedEventArgs e)
+		{
+
+		}
+
+		private void btnStop_Click(object sender, RoutedEventArgs e)
+		{
+
 		}
 	}
 }

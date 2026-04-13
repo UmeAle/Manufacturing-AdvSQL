@@ -33,7 +33,7 @@
                        Margin="10"/>
 
             <ComboBox x:Name="cmbWorkstationSelect"
-                      Width="100"
+                      Width="150"
                       Height="25"
                       Margin="0,0,0,25"/>
 
@@ -41,13 +41,15 @@
                     Content="Run"
                     Width="80"
                     Height="25"
-                    Margin="0,0,0,10"/>
+                    Margin="0,0,0,10"
+                    Click="btnRun_Click"/>
 
             <Button x:Name="btnStop"
                     IsEnabled="False"
                     Content="Stop"
                     Width="80"
-                    Height="25"/>
+                    Height="25"
+                    Click="btnStop_Click"/>
         </StackPanel>
     </Grid>
 </Window>

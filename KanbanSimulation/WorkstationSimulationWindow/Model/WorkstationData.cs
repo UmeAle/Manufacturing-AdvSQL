@@ -11,5 +11,17 @@ namespace WorkstationSimulationWindow.Model
 		public int WorkstationID {  get; set; }
 		public string StationCode { get; set; }
 		public string EmployeeExperienceLevel { get; set; }
+
+		public string DisplayText
+		{
+			get
+			{
+				string formattedLevel = EmployeeExperienceLevel.Length > 0
+					? char.ToUpper(EmployeeExperienceLevel[0]) + EmployeeExperienceLevel.Substring(1).ToLower()
+					: "";
+
+				return StationCode + " / " + formattedLevel;
+			}
+		}
 	}
 }
