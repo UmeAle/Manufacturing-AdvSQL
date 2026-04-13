@@ -75,14 +75,13 @@ namespace RunnerDisplay.Database
 		}
 
 		/*
-        * FUNCTION	    : GetRefillAmount
+        * FUNCTION	    : GetTargetBinCapacity
         * DESCRIPTION	: Gets the refill amount through the use of the starting capacity of a bin.
-        * PARAMETERS	: string connectionString   : Used to connect to DB
-        *                 int binID                 : Bin identifier
+        * PARAMETERS	: int binID                 : Bin identifier
         *                 
         * RETURNS		: int startingCapacity      : The starting amount of parts a bin has
         */
-		public async Task<int> GetRefillAmount(int binID)
+		public async Task<int> GetTargetBinCapacity(int binID)
 		{
 			try
 			{
@@ -100,28 +99,16 @@ namespace RunnerDisplay.Database
 
 						if (result == null || result == DBNull.Value)
 						{
-							MessageBox.Show($"No starting bin capacity for Bin ID '{binID}'.",
-								"Starting Capacity Error",
-								MessageBoxButton.OK);
+							throw new Exception($"No starting bin capacity for Bin ID '{binID}'.");
 						}
 
-						if (!int.TryParse(result.ToString(), out int refillAmount))
-						{
-							MessageBox.Show($"Bin ID starting capacity '{result}' is not an integer.", 
-								"Starting Capacity Error", 
-								MessageBoxButton.OK);
-						}
-
-						return refillAmount;
+						return Convert.ToInt32(result);
 					}
 				}
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show($"Failed to get refill amount for Bin ID '{binID}': {ex}.",
-						"Refill Amount Error",
-						MessageBoxButton.OK);
-				return -1;
+				throw new Exception($"Failed to get target bin capacity for Bin ID '{binID}'.", ex);
 			}
 		}
 
@@ -142,8 +129,8 @@ namespace RunnerDisplay.Database
 					await conn.OpenAsync();
 
 					string query = @"SELECT CurrentCount 
-                                     FROM Bin 
-                                     WHERE BinID = @BinID";
+                             FROM Bin 
+                             WHERE BinID = @BinID";
 
 					using (SqlCommand cmd = new SqlCommand(query, conn))
 					{
@@ -153,135 +140,83 @@ namespace RunnerDisplay.Database
 
 						if (result == null || result == DBNull.Value)
 						{
-							MessageBox.Show($"No current part count for Bin ID '{binID}'.",
-								"Part Count Error",
-								MessageBoxButton.OK);
-
-							return -1;
+							throw new Exception($"No current part count for Bin ID '{binID}'.");
 						}
 
-						if (!int.TryParse(result.ToString(), out int currentPartCount))
-						{
-							MessageBox.Show($"Bin ID current part count '{result}' is not an integer.",
-								"Part Count Error",
-								MessageBoxButton.OK);
-						}
-
-						return currentPartCount;
+						return Convert.ToInt32(result);
 					}
 				}
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show($"Failed to get current part count for Bin ID '{binID}': {ex}",
-					"Part Count Error",
-					MessageBoxButton.OK);
-				return -1;
+				throw new Exception($"Failed to get current part count for Bin ID '{binID}'.", ex);
 			}
 		}
 
 		/*
-        * FUNCTION	    : RefillBin
+        * FUNCTION	    : ProcessRefill
         * DESCRIPTION	: Updates the bin referenced by the restock request.
-        * PARAMETERS	: string connectionString   : Used to connect to DB
+        * PARAMETERS	: int binID					: Bin ID needed to be refilled
+        *				  int restockRequestID		: The restock request that needs to be fulfilled
         *                 int initialBinAmount      : The amount of parts inside the bin before refill
         *                 int refillAmount          : The amount of parts used to refill the bin
         *                 
         * RETURNS		: NONE
         */
-		public async Task RefillBin(int binID, int initialBinAmount, int refillAmount)
+		public async Task ProcessRefill(int binID, int restockRequestID, int initialBinAmount, int refillAmount)
 		{
 			int newAmount = initialBinAmount + refillAmount;
+			DateTime completedAt = DateTime.UtcNow;
 
-			try
+			using (SqlConnection conn = new SqlConnection(connectionString))
 			{
-				using (SqlConnection conn = new SqlConnection(connectionString))
+				await conn.OpenAsync();
+
+				using (SqlTransaction transaction = conn.BeginTransaction())
 				{
-					await conn.OpenAsync();
-
-					using (SqlCommand cmd = new SqlCommand("sp_RefillBin", conn))
+					try
 					{
-						cmd.CommandType = CommandType.StoredProcedure;
-						cmd.Parameters.AddWithValue("@NewAmount", newAmount);
-						cmd.Parameters.AddWithValue("@LastRestock", DateTime.UtcNow);
-						cmd.Parameters.AddWithValue("@BinID", binID);
-
-						int rowsAffected = await cmd.ExecuteNonQueryAsync();
-
-						if (rowsAffected != 1)
+						using (SqlCommand cmd = new SqlCommand("sp_RefillBin", conn, transaction))
 						{
-							MessageBox.Show($"Failed to refill Bin ID '{binID}'.",
-								"Refill Error",
-								MessageBoxButton.OK);
+							cmd.CommandType = CommandType.StoredProcedure;
+							cmd.Parameters.AddWithValue("@NewAmount", newAmount);
+							cmd.Parameters.AddWithValue("@LastRestock", completedAt);
+							cmd.Parameters.AddWithValue("@BinID", binID);
 
-							return;
+							int refillRows = await cmd.ExecuteNonQueryAsync();
+
+							if (refillRows != 1)
+							{
+								throw new Exception($"Failed to refill Bin ID '{binID}'.");
+							}
 						}
+
+						using (SqlCommand requestCmd = new SqlCommand("sp_FinishRestockRequest", conn, transaction))
+						{
+							requestCmd.CommandType = CommandType.StoredProcedure;
+							requestCmd.Parameters.AddWithValue("@RefilledAt", completedAt);
+							requestCmd.Parameters.AddWithValue("@Status", "completed");
+							requestCmd.Parameters.AddWithValue("@RefillAmount", refillAmount);
+							requestCmd.Parameters.AddWithValue("@NewAmount", newAmount);
+							requestCmd.Parameters.AddWithValue("@CompletedAt", completedAt);
+							requestCmd.Parameters.AddWithValue("@RequestID", restockRequestID);
+
+							int requestRows = await requestCmd.ExecuteNonQueryAsync();
+
+							if (requestRows != 1)
+							{
+								throw new Exception($"Failed to complete restock request ID '{restockRequestID}'.");
+							}
+						}
+
+						await transaction.CommitAsync();
+					}
+					catch
+					{
+						await transaction.RollbackAsync();
+						throw;
 					}
 				}
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show($"Failed to refill Bin ID '{binID}': {ex}",
-					"Refill Error",
-					MessageBoxButton.OK);
-
-				return;
-			}
-		}
-
-
-		/*
-        * FUNCTION	    : FinishRestockRequest
-        * DESCRIPTION	: Updates the restock request to indicate that the request was fulfilled.
-        * PARAMETERS	: string connectionString   : Used to connect to DB
-        *                 int binID                 : Bin identifier
-        *                 string status             : Status of the restock request
-        *                 int initialBinAmount      : The amount of parts inside the bin before refill
-        *                 int refillAmount          : The amount of parts used to refill the bin
-        *                 DateTime completedAt      : The timestamp of which the request was fulfilled
-        *                 
-        * RETURNS		: NONE
-        */
-		public async Task FinishRestockRequest(int restockRequestID, string status, int initialBinAmount, int refillAmount, DateTime completedAt)
-		{
-			int newAmount = initialBinAmount + refillAmount;
-
-			try
-			{
-				using (SqlConnection conn = new SqlConnection(connectionString))
-				{
-					await conn.OpenAsync();
-
-					using (SqlCommand cmd = new SqlCommand("sp_FinishRestockRequest", conn))
-					{
-						cmd.CommandType = CommandType.StoredProcedure;
-						cmd.Parameters.AddWithValue("@RefilledAt", completedAt);
-						cmd.Parameters.AddWithValue("@Status", status);
-						cmd.Parameters.AddWithValue("@RefillAmount", refillAmount);
-						cmd.Parameters.AddWithValue("@NewAmount", newAmount);
-						cmd.Parameters.AddWithValue("@CompletedAt", completedAt);
-						cmd.Parameters.AddWithValue("@RequestID", restockRequestID);
-
-						int rowsAffected = await cmd.ExecuteNonQueryAsync();
-
-						if (rowsAffected != 1)
-						{
-							MessageBox.Show("More than 1 rows affected by restock request operation.",
-								"Restock Request Error",
-								MessageBoxButton.OK);
-
-							return;
-						}
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show($"Failed to update restock request record: {ex}",
-					"Restock Request Error",
-					MessageBoxButton.OK);
-
-				return;
 			}
 		}
 	}

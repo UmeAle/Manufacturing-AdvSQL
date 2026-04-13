@@ -52,5 +52,20 @@ namespace RunnerDisplay.Services
             //Return completed list of alerts
             return alerts;
         }
+
+        public async Task Refill(int binID, int requestID)
+        {
+            int targetCapacity = await data.GetTargetBinCapacity(binID);
+            int currentBinAmount = await data.GetCurrentBinAmount(binID);
+
+            int refillAmount = targetCapacity - currentBinAmount;
+
+            if (refillAmount < 0)
+            {
+                throw new Exception($"Calculated refill amount for Bin ID '{binID}' was negative.");
+            }
+
+            await data.ProcessRefill(binID, requestID, currentBinAmount, refillAmount);
+        }
     }
 }

@@ -28,17 +28,17 @@ using RunnerDisplay.Configuration;
 namespace RunnerDisplay
 {
 
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
-    {
-        private string? connectionString;
-        private readonly Config config;
-        private DispatcherTimer timer;
-        private const int REFRESH_INTERVAL_SECONDS = 1;
-        
-        /*
+	/// <summary>
+	/// Interaction logic for MainWindow.xaml
+	/// </summary>
+	public partial class MainWindow : Window
+	{
+		private string? connectionString;
+		private readonly Config config;
+		private DispatcherTimer timer;
+		private const int REFRESH_INTERVAL_SECONDS = 1;
+
+		/*
        * FUNCTION     : MainWindow (Constructor)
        * DESCRIPTION  : Initializes the main window and starts a timer
        *                that refreshes Andon alerts every 2 seconds.
@@ -47,13 +47,13 @@ namespace RunnerDisplay
        *
        * RETURNS      : NONE
        */
-        public MainWindow()
-        {
-            InitializeComponent();
+		public MainWindow()
+		{
+			InitializeComponent();
 
-            config = new Config();
+			config = new Config();
 
-            connectionString = config.GetConnstring();
+			connectionString = config.GetConnstring();
 
 			if (connectionString == null)
 			{
@@ -68,20 +68,20 @@ namespace RunnerDisplay
 			//Create Timer Object
 			timer = new DispatcherTimer();
 
-            //Set refresh interval to 2 seconds
-            timer.Interval = TimeSpan.FromSeconds(REFRESH_INTERVAL_SECONDS);
+			//Set refresh interval to 2 seconds
+			timer.Interval = TimeSpan.FromSeconds(REFRESH_INTERVAL_SECONDS);
 
-            //Attach event handler that runs every time timer ticks
-            timer.Tick += Timer_Tick;
+			//Attach event handler that runs every time timer ticks
+			timer.Tick += Timer_Tick;
 
-            //Start automatic refresh timer
-            timer.Start();
+			//Start automatic refresh timer
+			timer.Start();
 
-            //Load Alerts
-            _ = LoadAlerts();
-        }
+			//Load Alerts
+			_ = LoadAlerts();
+		}
 
-        /*
+		/*
          * FUNCTION     : Timer_Tick
          * DESCRIPTION  : Event handler that executes every 2 seconds.
          *                Calls LoadAlerts() to refresh alert list.
@@ -89,12 +89,12 @@ namespace RunnerDisplay
          *                EventArgs e - event arguments
          * RETURNS      : NONE
          */
-        private async void Timer_Tick(object sender, EventArgs e)
-        {
-            await LoadAlerts();
-        }
+		private async void Timer_Tick(object sender, EventArgs e)
+		{
+			await LoadAlerts();
+		}
 
-        /*
+		/*
          * FUNCTION     : LoadAlerts
          * DESCRIPTION  : Retrieves current Andon alerts from the database
          *                using the AndonService class and updates the UI list.
@@ -103,20 +103,42 @@ namespace RunnerDisplay
          * PARAMETERS   : NONE
          * RETURNS      : NONE
          */
-        private async Task LoadAlerts()
-        {
-            RunnerService service = new RunnerService(connectionString);
-
-            //Retrieve list of active alerts from database
-            List<AlertItem> alerts = await service.GetAlerts();
-
-            //Clear existing items in UI list before refreshing 
-            alertList.ItemsSource = alerts;
-        }
-
-		private void btnRefill_Click(object sender, RoutedEventArgs e)
+		private async Task LoadAlerts()
 		{
+			RunnerService service = new RunnerService(connectionString);
 
+			//Retrieve list of active alerts from database
+			List<AlertItem> alerts = await service.GetAlerts();
+
+			//Clear existing items in UI list before refreshing 
+			alertList.ItemsSource = alerts;
+		}
+
+		private async void btnRefill_Click(object sender, RoutedEventArgs e)
+		{
+			Button button = (Button)sender;
+			button.IsEnabled = false;
+			try
+			{
+				AlertItem selectedAlert = (AlertItem)button.Tag;
+
+				RunnerService service = new RunnerService(connectionString);
+				await service.Refill(selectedAlert.BinID, selectedAlert.RequestID);
+
+				await LoadAlerts();
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show($"Exception: {ex}",
+					"Refill Error",
+					MessageBoxButton.OK);
+
+				return;
+			}
+			finally
+			{
+				button.IsEnabled = true;
+			}
 		}
 	}
 }
