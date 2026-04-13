@@ -27,7 +27,19 @@ namespace WorkstationAndonDisplay
             InitializeComponent();
             config = new Config();
             connectionString = config.GetConnstring();
-            data = new Data(connectionString);
+
+
+			if (connectionString == null)
+			{
+				MessageBox.Show(
+					"Please check connection string inside the configuration file.",
+					"Connection String Error",
+					MessageBoxButton.OK);
+                Application.Current.Shutdown();
+			}
+
+
+			data = new Data(connectionString);
             LoadWorkstationCodes();
         }
 

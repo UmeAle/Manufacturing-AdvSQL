@@ -1,4 +1,16 @@
-﻿using System.Text;
+﻿/*
+ * FILE             : MainWindow.xaml.cs
+ * PROJECT          : KanbanSimulation - Andon Display
+ * PROGRAMMERS      : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION    : 2026-04-11
+ * DESCRIPTION      : This file controls the main Andon display window.
+ *                    It periodically retrieves workstation alerts from
+ *                    the database and displays them in the UI.
+ *                    A DispatcherTimer is used to automatically refresh
+ *                    alerts every 2 seconds.
+ */
+
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -9,124 +21,88 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using System.Threading.Tasks;
+using WorkstationAndonDisplay.Services;
+using WorkstationAndonDisplay.Model;
+using System;
 
 namespace WorkstationAndonDisplay
 {
+
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly string? connectionString;
-        private readonly Config config;
-        private readonly Data data;
-        private readonly DispatcherTimer timer;
-        private readonly string stationCode;
-        private bool isRefreshing = false;
-
-        public MainWindow(string stationCode)
+        DispatcherTimer timer;
+        private const int REFRESH_INTERVAL_SECONDS = 2;
+        
+        /*
+       * FUNCTION     : MainWindow (Constructor)
+       * DESCRIPTION  : Initializes the main window and starts a timer
+       *                that refreshes Andon alerts every 2 seconds.
+       *
+       * PARAMETERS   : NONE
+       *
+       * RETURNS      : NONE
+       */
+        public MainWindow()
         {
             InitializeComponent();
-            this.stationCode = stationCode;
-            StationCodeText.Text = $"WORKSTATION {stationCode.ToUpper()} ANDON DISPLAY";
-            config = new Config();
-            connectionString = config.GetConnstring();
-            data = new Data(connectionString);
 
-            // Timer found here: https://stackoverflow.com/questions/24210046/c-sharp-wpf-how-to-auto-refresh-the-ui-after-run-it
+
+            //Create Timer Object
             timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromSeconds(1);
+
+            //Set refresh interval to 2 seconds
+            timer.Interval = TimeSpan.FromSeconds(REFRESH_INTERVAL_SECONDS);
+
+            //Attach event handler that runs every time timer ticks
             timer.Tick += Timer_Tick;
+
+            //Start automatic refresh timer
             timer.Start();
 
-            _ = RefreshAndonDisplay();
+            //Load Alerts
+            LoadAlerts();
         }
 
-        private async void Timer_Tick(object? sender, EventArgs e)
+        /*
+         * FUNCTION     : Timer_Tick
+         * DESCRIPTION  : Event handler that executes every 2 seconds.
+         *                Calls LoadAlerts() to refresh alert list.
+         * PARAMETERS   : sender - timer object triggering the event
+         *                EventArgs e - event arguments
+         * RETURNS      : NONE
+         */
+        private void Timer_Tick(object sender, EventArgs e)
         {
-            await RefreshAndonDisplay();
+            LoadAlerts();
         }
 
-        private async Task RefreshAndonDisplay()
+        /*
+         * FUNCTION     : LoadAlerts
+         * DESCRIPTION  : Retrieves current Andon alerts from the database
+         *                using the AndonService class and updates the UI list.
+         *                Each alert shows; Workstation name, Part name required
+         *                and Current quantity remaining
+         * PARAMETERS   : NONE
+         * RETURNS      : NONE
+         */
+        private void LoadAlerts()
         {
-            if (isRefreshing)
+            RunnerService service = new RunnerService();
+
+            //Retrieve list of active alerts from database
+            List<AlertItem> alerts = service.GetAlerts();
+
+            //Clear existing items in UI list before refreshing 
+            alertList.Items.Clear();
+
+            //Loop through each alert and display formatted message
+            foreach (AlertItem item in alerts)
             {
-                return;
+                alertList.Items.Add(item.Workstation + " needs " + item.PartName + " (" + item.CurrentCount + " left)");
             }
-
-            try
-            {
-                isRefreshing = true;
-                List<AndonData> parts = await data.GetAndonData(stationCode);
-                UpdateUi(parts);
-            }
-            catch (Exception ex)
-            {
-                timer.Stop();
-                MessageBox.Show($"Failed to refresh Andon display: {ex.Message}");
-            }
-            finally
-            {
-                isRefreshing = false;
-            }
-        }
-
-        private void UpdateUi(List<AndonData> parts)
-        {
-            if (parts.Count == 0)
-                return;
-
-            bool runnerNeeded = false;
-
-            foreach (AndonData part in parts)
-            {
-                switch (part.PartName)
-                {
-                    case "Harness":
-                        HarnessBar.Maximum = part.MaxCapacity;
-                        HarnessBar.Value = part.CurrentCount;
-                        HarnessCountText.Text = $"{part.CurrentCount} / {part.MaxCapacity}";
-                        break;
-
-                    case "Reflector":
-                        ReflectorBar.Maximum = part.MaxCapacity;
-                        ReflectorBar.Value = part.CurrentCount;
-                        ReflectorCountText.Text = $"{part.CurrentCount} / {part.MaxCapacity}";
-                        break;
-
-                    case "Housing":
-                        HousingBar.Maximum = part.MaxCapacity;
-                        HousingBar.Value = part.CurrentCount;
-                        HousingCountText.Text = $"{part.CurrentCount} / {part.MaxCapacity}";
-                        break;
-
-                    case "Lens":
-                        LensBar.Maximum = part.MaxCapacity;
-                        LensBar.Value = part.CurrentCount;
-                        LensCountText.Text = $"{part.CurrentCount} / {part.MaxCapacity}";
-                        break;
-
-                    case "Bulb":
-                        BulbBar.Maximum = part.MaxCapacity;
-                        BulbBar.Value = part.CurrentCount;
-                        BulbCountText.Text = $"{part.CurrentCount} / {part.MaxCapacity}";
-                        break;
-
-                    case "Bezel":
-                        BezelBar.Maximum = part.MaxCapacity;
-                        BezelBar.Value = part.CurrentCount;
-                        BezelCountText.Text = $"{part.CurrentCount} / {part.MaxCapacity}";
-                        break;
-                }
-
-                if (part.IsLow)
-                {
-                    runnerNeeded = true;
-                }
-            }
-
-            RunnerSignal.Fill = runnerNeeded ? Brushes.Red : Brushes.Green;
         }
     }
 }
