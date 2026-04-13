@@ -111,13 +111,12 @@ namespace RunnerDisplay
             List<AlertItem> alerts = await service.GetAlerts();
 
             //Clear existing items in UI list before refreshing 
-            alertList.Items.Clear();
-
-            //Loop through each alert and display formatted message
-            foreach (AlertItem item in alerts)
-            {
-                alertList.Items.Add(item.Workstation + " needs " + item.PartName + " (" + item.CurrentCount + " left)");
-            }
+            alertList.ItemsSource = alerts;
         }
-    }
+
+		private void btnRefill_Click(object sender, RoutedEventArgs e)
+		{
+
+		}
+	}
 }

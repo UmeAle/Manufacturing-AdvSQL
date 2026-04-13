@@ -13,10 +13,37 @@
                    FontWeight="Bold"
                    Margin="10"/>
 
-        <ListBox Name="alertList"
-                 FontSize="16"
+        <DataGrid Name="alertList"
                  Margin="10"
-                 Height="300"/>
+                 Height="300"
+                 AutoGenerateColumns="False"
+                 IsReadOnly="True"
+                 CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Workstation Code"
+                                    Binding="{Binding WorkstationCode}"
+                                    Width="*" />
+
+                <DataGridTextColumn Header="Part Name"
+                                    Binding="{Binding PartName}"
+                                    Width="2*" />
+
+                <DataGridTextColumn Header="Quantity Left"
+                                    Binding="{Binding CurrentCount}"
+                                    Width="*" />
+
+                <DataGridTemplateColumn Header="Refill" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Name="btnRefill"
+                                    Content="Refill"
+                                    Click="btnRefill_Click"
+                                    Tag="{Binding}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
 
     </StackPanel>
 </Window>

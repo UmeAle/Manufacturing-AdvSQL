@@ -22,7 +22,7 @@ namespace RunnerDisplay.Model
     class AlertItem
     {
         //Name of the Workstation requesting parts
-        public string Workstation {  get; set; }
+        public string WorkstationCode {  get; set; }
 
         //Name of the part that is running low
         public string PartName { get; set; }

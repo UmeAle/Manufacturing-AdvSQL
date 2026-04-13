@@ -46,7 +46,7 @@ namespace RunnerDisplay.Database
 						// Each object represents one alert on the Andon display
 						queriedAlerts.Add(new AlertItem
 						{
-							Workstation = reader["StationCode"].ToString(),
+							WorkstationCode = reader["StationCode"].ToString(),
 
 							//Name of part that is running low
 							PartName = reader["PartName"].ToString(),
