@@ -21,11 +21,11 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using WorkstationAndonDisplay.Services;
-using WorkstationAndonDisplay.Model;
+using RunnerDisplay.Services;
+using RunnerDisplay.Model;
 using System;
 
-namespace WorkstationAndonDisplay
+namespace RunnerDisplay
 {
 
     /// <summary>
@@ -33,8 +33,10 @@ namespace WorkstationAndonDisplay
     /// </summary>
     public partial class MainWindow : Window
     {
-        DispatcherTimer timer;
-        private const int REFRESH_INTERVAL_SECONDS = 2;
+        private string? connectionString;
+        private readonly Config config;
+        private DispatcherTimer timer;
+        private const int REFRESH_INTERVAL_SECONDS = 1;
         
         /*
        * FUNCTION     : MainWindow (Constructor)
@@ -49,9 +51,22 @@ namespace WorkstationAndonDisplay
         {
             InitializeComponent();
 
+            config = new Config();
 
-            //Create Timer Object
-            timer = new DispatcherTimer();
+            connectionString = config.GetConnstring();
+
+			if (connectionString == null)
+			{
+				MessageBox.Show(
+					"Please check connection string inside the configuration file.",
+					"Connection String Error",
+					MessageBoxButton.OK);
+				Application.Current.Shutdown();
+				return;
+			}
+
+			//Create Timer Object
+			timer = new DispatcherTimer();
 
             //Set refresh interval to 2 seconds
             timer.Interval = TimeSpan.FromSeconds(REFRESH_INTERVAL_SECONDS);
@@ -90,7 +105,7 @@ namespace WorkstationAndonDisplay
          */
         private void LoadAlerts()
         {
-            RunnerService service = new RunnerService();
+            RunnerService service = new RunnerService(connectionString);
 
             //Retrieve list of active alerts from database
             List<AlertItem> alerts = service.GetAlerts();

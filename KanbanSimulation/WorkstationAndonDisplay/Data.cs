@@ -7,7 +7,7 @@ using System.Data.SqlClient;
 using Microsoft.Data.SqlClient;
 using System.Runtime.CompilerServices;
 
-namespace WorkstationAndonDisplay
+namespace RunnerDisplay
 {
     internal class Data
     {

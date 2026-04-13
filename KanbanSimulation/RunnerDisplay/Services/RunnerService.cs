@@ -14,15 +14,22 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WorkstationAndonDisplay.Model;
-using WorkstationAndonDisplay.Database;
+using RunnerDisplay.Model;
+using RunnerDisplay.Database;
 using Microsoft.Data.SqlClient;
 
 
-namespace WorkstationAndonDisplay.Services
+namespace RunnerDisplay.Services
 {
     class RunnerService
     {
+        private string connectionString;
+
+        public RunnerService(string connectionString)
+        {
+            this.connectionString = connectionString;
+        }
+
         /*
          * FUNCTION     : GetAlerts
          * DESCRIPTION  : Retrieves a list of workstations that require parts

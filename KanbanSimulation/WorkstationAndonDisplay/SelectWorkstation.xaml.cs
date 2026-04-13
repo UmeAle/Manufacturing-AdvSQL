@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace WorkstationAndonDisplay
+namespace RunnerDisplay
 {
     /// <summary>
     /// Interaction logic for SelectWorkstation.xaml
@@ -36,6 +36,7 @@ namespace WorkstationAndonDisplay
 					"Connection String Error",
 					MessageBoxButton.OK);
                 Application.Current.Shutdown();
+                return;
 			}
 
 

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace WorkstationAndonDisplay
+namespace RunnerDisplay
 {
     internal class AndonData
     {

@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace WorkstationAndonDisplay
+namespace RunnerDisplay
 {
     /// <summary>
     /// Interaction logic for App.xaml

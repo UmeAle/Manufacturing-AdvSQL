@@ -11,7 +11,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Threading.Tasks;
 
-namespace WorkstationAndonDisplay
+namespace RunnerDisplay
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
@@ -42,6 +42,7 @@ namespace WorkstationAndonDisplay
                     MessageBoxButton.OK);
 
 				Application.Current.Shutdown();
+                return;
 			}
 
 			data = new Data(connectionString);
