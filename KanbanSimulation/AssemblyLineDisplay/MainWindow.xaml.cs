@@ -19,6 +19,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using AssemblyLineDisplay.Services;
 using AssemblyLineDisplay.Model;
+using AssemblyLineDisplay.Configuration;
 using System.Collections.Generic;
 using AssemblyLineDisplay.Database;
 
@@ -29,18 +30,34 @@ namespace AssemblyLineDisplay
     /// </summary>
     public partial class MainWindow : Window
     {
-        DispatcherTimer timer;
+        private readonly string connectionString;
+        private readonly Config config;
+        private readonly DispatcherTimer timer;
 
         //Constants
-        int SECONDS = 2;
+        private const int REFRESH_RATE_SECONDS = 1;
 
         public MainWindow()
         {
             InitializeComponent();
+            config = new Config();
 
-            //Auto refresh every 2 seconds
-            timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromSeconds(SECONDS);
+            string? conn = config.GetConnstring();
+			if (string.IsNullOrWhiteSpace(conn))
+			{
+				MessageBox.Show(
+					"Please check connection string inside the configuration file.",
+					"Connection String Error",
+					MessageBoxButton.OK);
+				Application.Current.Shutdown();
+				return;
+			}
+
+            connectionString = conn;
+
+			//Auto refresh every 1 second
+			timer = new DispatcherTimer();
+            timer.Interval = TimeSpan.FromSeconds(REFRESH_RATE_SECONDS);
             timer.Tick += Timer_Tick;
             timer.Start();
 
@@ -65,7 +82,7 @@ namespace AssemblyLineDisplay
                 yield = ((decimal)(data.Completed - data.Defects) / data.Completed) * 100;
             }
            
-            txtOrderQty.Text = "Order Quantity: " + data.OrderQty;
+            txtOrderQty.Text = "Order Quantity: " + data.OrderQuantity;
             txtCompleted.Text = "Completed Lamps: " + data.Completed;
             txtDefects.Text = "Defects: " + data.Defects;
             txtYield.Text = "Yield: " + yield.ToString("F1") + "%";

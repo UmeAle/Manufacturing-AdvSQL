@@ -5,8 +5,6 @@ VisualStudioVersion = 17.14.36915.13
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConfigurationTool", "ConfigurationTool\ConfigurationTool.csproj", "{8F43BD15-97B4-47E5-8CB5-B4229B5C9D2D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkstationSimulation", "WorkstationSimulation\WorkstationSimulation.csproj", "{16D83EDB-FBDC-4C73-A7A5-DF2B7AD3C1D2}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AssemblyLineDisplay", "AssemblyLineDisplay\AssemblyLineDisplay.csproj", "{3CDDC278-083D-4788-832A-2A5076DFF587}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WorkstationAndonDisplay", "WorkstationAndonDisplay\WorkstationAndonDisplay.csproj", "{221676B2-E482-437D-9044-070AD1D0A895}"
@@ -25,10 +23,6 @@ Global
 		{8F43BD15-97B4-47E5-8CB5-B4229B5C9D2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8F43BD15-97B4-47E5-8CB5-B4229B5C9D2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8F43BD15-97B4-47E5-8CB5-B4229B5C9D2D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{16D83EDB-FBDC-4C73-A7A5-DF2B7AD3C1D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{16D83EDB-FBDC-4C73-A7A5-DF2B7AD3C1D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{16D83EDB-FBDC-4C73-A7A5-DF2B7AD3C1D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{16D83EDB-FBDC-4C73-A7A5-DF2B7AD3C1D2}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3CDDC278-083D-4788-832A-2A5076DFF587}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3CDDC278-083D-4788-832A-2A5076DFF587}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3CDDC278-083D-4788-832A-2A5076DFF587}.Release|Any CPU.ActiveCfg = Release|Any CPU

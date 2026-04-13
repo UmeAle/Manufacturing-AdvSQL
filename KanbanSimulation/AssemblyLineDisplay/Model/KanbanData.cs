@@ -22,7 +22,7 @@ namespace AssemblyLineDisplay.Model
     public class KanbanData
     {
         //Total number of items required to complete the current order
-        public int OrderQty { get; set; }
+        public int OrderQuantity { get; set; }
 
         //Total number of lamps successfully completed
         public int Completed { get; set; }

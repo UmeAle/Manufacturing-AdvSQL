@@ -33,7 +33,7 @@ namespace RunnerDisplay
 	/// </summary>
 	public partial class MainWindow : Window
 	{
-		private string? connectionString;
+		private readonly string connectionString;
 		private readonly Config config;
 		private DispatcherTimer timer;
 		private const int REFRESH_INTERVAL_SECONDS = 1;
@@ -41,7 +41,7 @@ namespace RunnerDisplay
 		/*
        * FUNCTION     : MainWindow (Constructor)
        * DESCRIPTION  : Initializes the main window and starts a timer
-       *                that refreshes Andon alerts every 2 seconds.
+       *                that refreshes Andon alerts every 1 second.
        *
        * PARAMETERS   : NONE
        *
@@ -53,9 +53,9 @@ namespace RunnerDisplay
 
 			config = new Config();
 
-			connectionString = config.GetConnstring();
+			string? conn = config.GetConnstring();
 
-			if (connectionString == null)
+			if (string.IsNullOrWhiteSpace(conn))
 			{
 				MessageBox.Show(
 					"Please check connection string inside the configuration file.",
@@ -65,10 +65,12 @@ namespace RunnerDisplay
 				return;
 			}
 
+			connectionString = conn;
+
 			//Create Timer Object
 			timer = new DispatcherTimer();
 
-			//Set refresh interval to 2 seconds
+			//Set refresh interval to 1 second
 			timer.Interval = TimeSpan.FromSeconds(REFRESH_INTERVAL_SECONDS);
 
 			//Attach event handler that runs every time timer ticks

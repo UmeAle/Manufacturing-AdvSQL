@@ -121,7 +121,7 @@ namespace AssemblyLineDisplay.Services
 
                 if (result != null)
                 {
-                    data.OrderQty = int.Parse(result.ToString());
+                    data.OrderQuantity = int.Parse(result.ToString());
                 }
             }
 
