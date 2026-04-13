@@ -1,13 +1,10 @@
 ﻿/*
  * FILE             : MainWindow.xaml.cs
- * PROJECT          : KanbanSimulation - Andon Display
+ * PROJECT          : KanbanSimulation - RunnerDisplay
  * PROGRAMMERS      : Eumee Garcia and Jeff Tieng
  * FIRST VERSION    : 2026-04-11
- * DESCRIPTION      : This file controls the main Andon display window.
- *                    It periodically retrieves workstation alerts from
- *                    the database and displays them in the UI.
- *                    A DispatcherTimer is used to automatically refresh
- *                    alerts every 2 seconds.
+ * DESCRIPTION      : This file displays active restock requests and allows
+ *					  runners to refill bins.
  */
 
 using System.Text;
@@ -40,12 +37,8 @@ namespace RunnerDisplay
 
 		/*
        * FUNCTION     : MainWindow (Constructor)
-       * DESCRIPTION  : Initializes the main window and starts a timer
-       *                that refreshes Andon alerts every 1 second.
-       *
-       * PARAMETERS   : NONE
-       *
-       * RETURNS      : NONE
+       * DESCRIPTION  : Initializes UI, load connection string
+       *				and starts auto-refresh timer.
        */
 		public MainWindow()
 		{
@@ -53,8 +46,10 @@ namespace RunnerDisplay
 
 			config = new Config();
 
+			//Retrive connection string
 			string? conn = config.GetConnstring();
 
+			//Validate connection string
 			if (string.IsNullOrWhiteSpace(conn))
 			{
 				MessageBox.Show(
@@ -87,9 +82,6 @@ namespace RunnerDisplay
          * FUNCTION     : Timer_Tick
          * DESCRIPTION  : Event handler that executes every 2 seconds.
          *                Calls LoadAlerts() to refresh alert list.
-         * PARAMETERS   : sender - timer object triggering the event
-         *                EventArgs e - event arguments
-         * RETURNS      : NONE
          */
 		private async void Timer_Tick(object sender, EventArgs e)
 		{
@@ -98,12 +90,8 @@ namespace RunnerDisplay
 
 		/*
          * FUNCTION     : LoadAlerts
-         * DESCRIPTION  : Retrieves current Andon alerts from the database
-         *                using the AndonService class and updates the UI list.
-         *                Each alert shows; Workstation name, Part name required
-         *                and Current quantity remaining
-         * PARAMETERS   : NONE
-         * RETURNS      : NONE
+         * DESCRIPTION  : Retrieves  active restock requests and 
+         *			      displays them in the UI.
          */
 		private async Task LoadAlerts()
 		{
@@ -128,17 +116,24 @@ namespace RunnerDisplay
 			}
 		}
 
-		private async void btnRefill_Click(object sender, RoutedEventArgs e)
+        /*
+         * FUNCTION     : btnRefill_Click
+         * DESCRIPTION  : Refills selected bin and updates restock request.
+         */
+        private async void btnRefill_Click(object sender, RoutedEventArgs e)
 		{
 			Button button = (Button)sender;
 			button.IsEnabled = false;
 			try
 			{
+				//Get selected restock request 
 				AlertItem selectedAlert = (AlertItem)button.Tag;
 
+				//Process refills
 				RunnerService service = new RunnerService(connectionString);
 				await service.Refill(selectedAlert.BinID, selectedAlert.RequestID);
 
+				//Refresh alert list
 				await LoadAlerts();
 			}
 			catch (Exception ex)
@@ -151,6 +146,7 @@ namespace RunnerDisplay
 			}
 			finally
 			{
+				//Re-enable button
 				button.IsEnabled = true;
 			}
 		}

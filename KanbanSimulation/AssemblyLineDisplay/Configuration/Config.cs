@@ -20,9 +20,8 @@ namespace ConfigurationTool.Configuration
     {
         /*
         * FUNCTION	    : GetConnstring
-        * DESCRIPTION	: Gets the connection string from the configuration file.
-        *                 
-        * RETURNS		: string connString         : The parsed connection string
+        * DESCRIPTION	: Gets the connection string from the configuration file.         
+        * RETURNS		: string connString - The parsed connection string
         */
         public string? GetConnstring()
         {

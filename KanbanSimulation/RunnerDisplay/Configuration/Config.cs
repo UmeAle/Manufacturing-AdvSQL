@@ -1,4 +1,13 @@
-﻿using System;
+﻿/*
+ * FILE			         : Config.cs
+ * PROJECT		         : KanbanSimulation - RunnerDisplay
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-11
+ * DESCRIPTION	         : The purpose of this class is to retrieve the database connection 
+ *                         string from the application configuration file.
+ */
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,9 +20,8 @@ namespace RunnerDisplay.Configuration
     {
         /*
         * FUNCTION	    : GetConnstring
-        * DESCRIPTION	: Gets the connection string from the configuration file.
-        *                 
-        * RETURNS		: string connString         : The parsed connection string
+        * DESCRIPTION	: Gets the connection string from the configuration file.       
+        * RETURNS		: string connString - The parsed connection string
         */
         public string? GetConnstring()
         {

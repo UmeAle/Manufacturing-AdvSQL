@@ -1,4 +1,13 @@
-﻿using Microsoft.Data.SqlClient;
+﻿/*
+ * FILE			         : AlertData.cs
+ * PROJECT		         : KanbanSimulation - RunnerDisplay
+ * PROGRAMMERS	         : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION         : 2026-03-11
+ * DESCRIPTION	         : The purpose of this class is to retrieve and update restock
+ *							request data for runner alerts.
+ */
+
+using Microsoft.Data.SqlClient;
 using RunnerDisplay.Model;
 using System;
 using System.Collections.Generic;
@@ -14,12 +23,21 @@ namespace RunnerDisplay.Database
 	{
 		private string connectionString;
 
-		public AlertData(string connectionString)
+        /*
+        * FUNCTION	    : AlertData
+        * DESCRIPTION	: Initializes database access with connection string.
+        */
+        public AlertData(string connectionString)
 		{
 			this.connectionString = connectionString;
 		}
 
-		public async Task<List<AlertItem>> QueryAlerts()
+        /*
+        * FUNCTION	    : QueryAlerts
+        * DESCRIPTION	: Retrieves actie restock requests that are
+        *				  currently being processed.
+        */
+        public async Task<List<AlertItem>> QueryAlerts()
 		{
 			List<AlertItem> queriedAlerts = new List<AlertItem>();
 
@@ -29,12 +47,7 @@ namespace RunnerDisplay.Database
 				{
 					await conn.OpenAsync();
 
-
-					/*
-					 * SQL QUERY
-					 * 
-					 * This queries from the restock requests found within the database to look for the bins to be refilled
-					 */
+				    // SQL Query retrives restock requests and related bin information
 					string query = @"
 					SELECT 
 						r.RequestID,
@@ -56,6 +69,7 @@ namespace RunnerDisplay.Database
 						//Execute query and read results row by row
 						using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
 						{
+							//Convert database rows into AlertItem objects
 							while (await reader.ReadAsync())
 							{
 								// Each object represents one alert on the Andon display
@@ -85,9 +99,8 @@ namespace RunnerDisplay.Database
 		/*
         * FUNCTION	    : GetTargetBinCapacity
         * DESCRIPTION	: Gets the refill amount through the use of the starting capacity of a bin.
-        * PARAMETERS	: int binID                 : Bin identifier
-        *                 
-        * RETURNS		: int startingCapacity      : The starting amount of parts a bin has
+        * PARAMETERS	: int binID - Bin identifier
+        * RETURNS		: int startingCapacity - starting amount of parts a bin has
         */
 		public async Task<int> GetTargetBinCapacity(int binID)
 		{
@@ -123,10 +136,9 @@ namespace RunnerDisplay.Database
 		/*
         * FUNCTION	    : GetCurrentBinAmount
         * DESCRIPTION	: Gets the amount of parts inside a workstation bin from the database.
-        * PARAMETERS	: string connectionString   : Used to connect to DB
-        *                 int binID                 : Bin identifier
-        *                 
-        * RETURNS		: int currentPartCount      : The amount of parts inside a bin
+        * PARAMETERS	: string connectionString - Used to connect to DB
+        *                 int binID - Bin identifier           
+        * RETURNS		: int currentPartCount - The amount of parts inside a bin
         */
 		public async Task<int> GetCurrentBinAmount(int binID)
 		{
@@ -173,6 +185,7 @@ namespace RunnerDisplay.Database
         */
 		public async Task ProcessRefill(int binID, int restockRequestID, int initialBinAmount, int refillAmount)
 		{
+			//Calculate new bin quantity
 			int newAmount = initialBinAmount + refillAmount;
 			DateTime completedAt = DateTime.UtcNow;
 
@@ -180,10 +193,12 @@ namespace RunnerDisplay.Database
 			{
 				await conn.OpenAsync();
 
+				//Transaction ensures both updates succeed or fail together
 				using (SqlTransaction transaction = conn.BeginTransaction())
 				{
 					try
 					{
+						//Update bin quantity
 						using (SqlCommand cmd = new SqlCommand("sp_RefillBin", conn, transaction))
 						{
 							cmd.CommandType = CommandType.StoredProcedure;
@@ -199,6 +214,7 @@ namespace RunnerDisplay.Database
 							}
 						}
 
+						//Update restick request status
 						using (SqlCommand requestCmd = new SqlCommand("sp_FinishRestockRequest", conn, transaction))
 						{
 							requestCmd.CommandType = CommandType.StoredProcedure;
@@ -221,6 +237,7 @@ namespace RunnerDisplay.Database
 					}
 					catch
 					{
+						//Rollback if any error occurs
 						await transaction.RollbackAsync();
 						throw;
 					}

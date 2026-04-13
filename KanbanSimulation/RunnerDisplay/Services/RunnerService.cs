@@ -1,12 +1,10 @@
 ﻿/*
- * FILE             : AndonService.cs
- * PROJECT          : KanbanSimulation - Andon Display
+ * FILE             : RunnerService.cs
+ * PROJECT          : KanbanSimulation - Runnerisplay
  * PROGRAMMERS      : Eumee Garcia and Jeff Tieng
  * FIRST VERSION    : 2026-04-11
- * DESCRIPTION      : This service class retrieves Andon alert data from the SQL
- *                    database. It queries the vw_LowBins view and Workstation table
- *                    to identify bins that are running low on parts.
- *                    The results are converted into AndonItem objects used by the UI.
+ * DESCRIPTION      : This service class retrieves request data and processes
+ *                    bin refills for the Runner display.
  */
 
 using System;
@@ -26,6 +24,10 @@ namespace RunnerDisplay.Services
         private readonly AlertData data;
         private string connectionString;
 
+        /*
+         * FUNCTION     : RunnerService (Constructor)
+         * DESCRIPTION  : Intializes service with database connection string.
+         */
         public RunnerService(string connectionString)
         {
             this.connectionString = connectionString;
@@ -34,14 +36,7 @@ namespace RunnerDisplay.Services
 
         /*
          * FUNCTION     : GetAlerts
-         * DESCRIPTION  : Retrieves a list of workstations that require parts
-         *                replenishment. Data is collected from the vw_LowBins
-         *                database view and joined with the Workstation table
-         *                to obtain the station code.
-         *                The returned list is used to populate the Andon display.
-         * PARAMETERS   : NONE
-         * RETURNS      : List<AndonItem> - A list of alert objects containing workstation name,
-         *                part name, and current inventory count.
+         * DESCRIPTION  : Retrieves active restock requests from database.
          */
         public async Task<List<AlertItem>> GetAlerts()
         {
@@ -53,18 +48,29 @@ namespace RunnerDisplay.Services
             return alerts;
         }
 
+        /*
+        * FUNCTION     : Refill
+        * DESCRIPTION  : Calculates refill quantity and updates bin
+        *                and restock request status.
+        */
         public async Task Refill(int binID, int requestID)
         {
+            //Get target capacity for bin
             int targetCapacity = await data.GetTargetBinCapacity(binID);
+
+            //Get current amount of parts in bin
             int currentBinAmount = await data.GetCurrentBinAmount(binID);
 
+            //Calculate amount required to refill bin
             int refillAmount = targetCapacity - currentBinAmount;
 
+            //Validate refill amount
             if (refillAmount < 0)
             {
                 throw new Exception($"Calculated refill amount for Bin ID '{binID}' was negative.");
             }
 
+            //Process refill using stored procedures
             await data.ProcessRefill(binID, requestID, currentBinAmount, refillAmount);
         }
     }
