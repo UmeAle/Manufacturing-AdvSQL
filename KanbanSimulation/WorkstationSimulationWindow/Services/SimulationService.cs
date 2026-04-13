@@ -54,10 +54,6 @@ namespace WorkstationSimulationWindow.Services
 		{
 			while (!cancellationToken.IsCancellationRequested)
 			{
-                if (await IsOrderComplete())
-                {
-                    break;
-                }
 
                 bool canAssemble = await data.CanAssembleLamp(workstationID);
 
