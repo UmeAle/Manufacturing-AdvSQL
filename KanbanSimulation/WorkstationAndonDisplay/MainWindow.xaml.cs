@@ -59,12 +59,20 @@ namespace RunnerDisplay
             _ = RefreshAndonDisplay();
         }
 
-        private async void Timer_Tick(object? sender, EventArgs e)
+		/*
+		* FUNCTION         : Timer_Tick
+		* DESCRIPTION      : Event handler for when the timer ticks
+		*/
+		private async void Timer_Tick(object? sender, EventArgs e)
         {
             await RefreshAndonDisplay();
         }
 
-        private async Task RefreshAndonDisplay()
+		/*
+		* FUNCTION         : RefreshAndonDisplay
+		* DESCRIPTION      : Refreshes andon display
+		*/
+		private async Task RefreshAndonDisplay()
         {
             if (isRefreshing)
             {
@@ -88,7 +96,12 @@ namespace RunnerDisplay
             }
         }
 
-        private void UpdateUi(List<AndonData> parts)
+		/*
+		* FUNCTION         : UpdateUi
+		* DESCRIPTION      : Update the data grid on the window
+		* PARAMETERS       : List<AndonData> parts  : List of parts
+		*/
+		private void UpdateUi(List<AndonData> parts)
         {
             if (parts.Count == 0)
                 return;

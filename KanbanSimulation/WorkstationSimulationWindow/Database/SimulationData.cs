@@ -21,6 +21,11 @@ namespace WorkstationSimulationWindow.Database
 			this.connectionString = connectionString;
 		}
 
+		/*
+        * FUNCTION	    : CancelLampAssembly
+        * DESCRIPTION	: Cancels the lamp assembly if the operation is cancelled
+        * PARAMETERS     : int lampID : Specifies the lamp to be cancelled
+        */
 		public async Task CancelLampAssembly(int lampID)
 		{
 			try
@@ -53,6 +58,10 @@ namespace WorkstationSimulationWindow.Database
 			}
 		}
 
+		/*
+        * FUNCTION	    : GetTotalLampCount
+        * DESCRIPTION	: Gets the total count of lamps assembled
+        */
 		public async Task<int> GetTotalLampCount()
 		{
 			try
@@ -78,6 +87,12 @@ namespace WorkstationSimulationWindow.Database
 			}
 		}
 
+		/*
+        * FUNCTION	    : GetConfigData
+        * DESCRIPTION	: Gets the configuration data from the configuration table
+        * 
+        * RETURNS		: ConfigData configData
+        */
 		public async Task<ConfigData> GetConfigData()
 		{
 			ConfigData configData = new ConfigData();
@@ -162,6 +177,12 @@ namespace WorkstationSimulationWindow.Database
 			return configData;
 		}
 
+		/*
+        * FUNCTION	    : GetWorkstationData
+        * DESCRIPTION	: Gets the configuration data from the configuration table
+        * 
+        * RETURNS		: List<WorkstationData> workstations
+        */
 		public async Task<List<WorkstationData>> GetWorkstationData()
 		{
 			List<WorkstationData> workstations = new List<WorkstationData>();
@@ -207,6 +228,14 @@ namespace WorkstationSimulationWindow.Database
 			return workstations;
 		}
 
+		/*
+        * FUNCTION	    : StartLampAssembly
+        * DESCRIPTION	: Starts the lamp assembly process inside the database
+        * PARAMETERS	: int workstationID		: Specified workstation
+        *				  int assemblyDuration	: Amount of seconds used for assembly
+        *				  
+        * RETURNS		: int lampID
+        */
 		public async Task<int> StartLampAssembly(int workstationID, int assemblyDuration)
 		{
 			using (SqlConnection conn = new SqlConnection(connectionString))
@@ -254,11 +283,8 @@ namespace WorkstationSimulationWindow.Database
 		/*
         * FUNCTION	    : CompleteLampAssembly
         * DESCRIPTION	: Inserts the record of a newly assembled lamp.
-        * PARAMETERS	: string connectionString   : Used to connect to DB
-        *                 int lampID				: The ID of the lamp which was in progress
+        * PARAMETERS	: int lampID				: The ID of the lamp which was in progress
         *                 string lampStatus             : The outcome of the lamp after the defect rate
-        *                 
-        * RETURNS		: NONE
         */
 		public async Task CompleteLampAssembly(int lampID, string lampStatus)
 		{
@@ -289,6 +315,13 @@ namespace WorkstationSimulationWindow.Database
 			}
 		}
 
+		/*
+        * FUNCTION	    : CanAssembleLamp
+        * DESCRIPTION	: Checks if a lamp can assembled
+        * PARAMETERS	: int workstationID			: Specified workstation to check
+        *                  
+        * RETURNS		: Returns a signal if enough bins are present
+        */
 		public async Task<bool> CanAssembleLamp(int workstationID)
 		{
 			using (SqlConnection conn = new SqlConnection(connectionString))
@@ -314,8 +347,9 @@ namespace WorkstationSimulationWindow.Database
 		/*
         * FUNCTION	    : GetEmployeeIDFromWorkstation
         * DESCRIPTION	: Gets the ID of employee assigned to the workstation.
-        * PARAMETERS	: string connectionString   : Used to connect to DB
-        *                 int workstationID         : Workstation identifier
+        * PARAMETERS	: int workstationID				: Workstation identifier
+        *				  SqlConnection conn			: The connection to the database
+        *				  SqlTransaction transaction	: The transaction for commits and rollback
         *                 
         * RETURNS		: int employeeID            : The ID of employee assigned to the workstation
         */

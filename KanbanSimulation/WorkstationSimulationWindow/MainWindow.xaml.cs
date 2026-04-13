@@ -12,6 +12,14 @@ using WorkstationAndonDisplay.Config;
 using WorkstationSimulationWindow.Model;
 using WorkstationSimulationWindow.Services;
 
+/*
+ * FILE             : MainWindow.xaml.cs
+ * PROJECT          : KanbanSimulation - RunnerDisplay
+ * PROGRAMMERS      : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION    : 2026-04-11
+ * DESCRIPTION      : This file is the simulation window
+ */
+
 namespace WorkstationSimulationWindow
 {
 	/// <summary>
@@ -47,6 +55,10 @@ namespace WorkstationSimulationWindow
 			Loaded += MainWindow_Loaded;
 		}
 
+		/*
+		* FUNCTION         : MainWindow_Loaded
+		* DESCRIPTION      : Event handler for when the window is loaded
+		*/
 		private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
 		{
 			await LoadWorkstations();
@@ -62,6 +74,10 @@ namespace WorkstationSimulationWindow
 			cmbWorkstationSelect.SelectedIndex = 0;
 		}
 
+		/*
+		* FUNCTION         : btnRun_Click
+		* DESCRIPTION      : Event handler for when the run button is pressed
+		*/
 		private async void btnRun_Click(object sender, RoutedEventArgs e)
 		{
 			if (cmbWorkstationSelect.SelectedItem == null)
@@ -116,6 +132,10 @@ namespace WorkstationSimulationWindow
 			}
 		}
 
+		/*
+		* FUNCTION         : btnStop_Click
+		* DESCRIPTION      : Event handler for when the stop button is pressed
+		*/
 		private void btnStop_Click(object sender, RoutedEventArgs e)
 		{
 			simulationCts?.Cancel();

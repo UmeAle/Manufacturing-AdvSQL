@@ -6,6 +6,14 @@ using System.Threading.Tasks;
 using WorkstationSimulationWindow.Database;
 using WorkstationSimulationWindow.Model;
 
+/*
+ * FILE             : SimulationService.cs
+ * PROJECT          : KanbanSimulation - RunnerDisplay
+ * PROGRAMMERS      : Eumee Garcia and Jeff Tieng
+ * FIRST VERSION    : 2026-04-11
+ * DESCRIPTION      : This file is the simulation window
+ */
+
 namespace WorkstationSimulationWindow.Services
 {
 	internal class SimulationService
@@ -21,6 +29,11 @@ namespace WorkstationSimulationWindow.Services
 			data = new SimulationData(connectionString);
 		}
 
+		/*
+       * FUNCTION	    : GetWorkstations
+       * DESCRIPTION	: Gets the count of workstations.                
+       * RETURNS		: int workstations
+       */
 		public async Task<List<WorkstationData>> GetWorkstations()
 		{
 			List<WorkstationData> workstations = new List<WorkstationData>();
@@ -30,6 +43,13 @@ namespace WorkstationSimulationWindow.Services
 			return workstations;
 		}
 
+		/*
+       * FUNCTION	    : RunSimulationLoop
+       * DESCRIPTION	: Wrapper function to run the whole simulation.                
+       * PARAMETERS		: int workstationID				      : Specifies the workstationID
+       *				  string experienceLevel			  : The experience level of the employee
+       *				  CancellationToken cancellationToken : Flag for cancellation
+       */
 		public async Task RunSimulationLoop(int workstationID, string experienceLevel, CancellationToken cancellationToken)
 		{
 			while (!cancellationToken.IsCancellationRequested)
@@ -54,8 +74,8 @@ namespace WorkstationSimulationWindow.Services
 				{
 					int millisecondsDelay = (int)Math.Round(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale);
 
-					await Task.Delay(250, cancellationToken);
-					//await Task.Delay(millisecondsDelay, cancellationToken);
+					//await Task.Delay(250, cancellationToken);
+					await Task.Delay(millisecondsDelay, cancellationToken);
 
 					string lampStatus = CreateLampStatus(experienceLevel, configData);
 
@@ -94,6 +114,7 @@ namespace WorkstationSimulationWindow.Services
         * DESCRIPTION	: Checks the outcome of the created lamp is with
         *                 employee experience level factored in for defect rates.
         * PARAMTERS     : string experienceLevel    : Employee experience level
+        *				  ConfigData configData		: Object containing configuration data
         * 
         * RETURNS		: A string based on if the assembly was a success or failure
         */
@@ -116,7 +137,8 @@ namespace WorkstationSimulationWindow.Services
         * FUNCTION	    : GetFailureRate
         * DESCRIPTION	: Gets the defect rate of each employee experience level
         * PARAMTERS     : string experienceLevel    : Employee experience level
-        * 
+        *				  ConfigData configData		: Object containing configuration data
+        *				  
         * RETURNS		: decimal defectRate        : The defect rate of the final product
         */
 		private decimal GetFailureRate(string experienceLevel, ConfigData configData)
@@ -144,6 +166,14 @@ namespace WorkstationSimulationWindow.Services
 			return defectRate;
 		}
 
+		/*
+        * FUNCTION	    : GetAssemblyTimeMultiplier
+        * DESCRIPTION	: Gets the multiplier for the assembly time
+        * PARAMTERS     : string experienceLevel    : Employee experience level
+        *				  ConfigData configData		: Object containing configuration data
+        *				  
+        * RETURNS		: Returns assembly time along multiplied with the multiplier
+        */
 		private int GetWorkerAssemblyTime(string experienceLevel, ConfigData configData)
 		{
 			decimal multiplier = 1.00M;
@@ -169,6 +199,14 @@ namespace WorkstationSimulationWindow.Services
 			return (int)Math.Round(configData.ExperiencedAssemblySeconds * multiplier);
 		}
 
+		/*
+        * FUNCTION	    : ApplyVariance
+        * DESCRIPTION	: Applies the variance value to the assembly time
+        * PARAMTERS     : int baseAssemblyTime		: The assembly time without variance
+        *				  decimal variancePercent	: The percentage of variance
+        *				  
+        * RETURNS		: Returns assembly time with the variance applied
+        */
 		private int ApplyVariance(int baseAssemblyTime, decimal variancePercent)
 		{
 			Random random = new Random();

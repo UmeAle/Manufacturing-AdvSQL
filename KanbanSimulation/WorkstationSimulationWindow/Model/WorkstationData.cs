@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 
 namespace WorkstationSimulationWindow.Model
 {
+	/*
+    * CLASS			: WorkstationData
+    * DESCRIPTION	: Contains data on workstations
+    */
 	internal class WorkstationData
 	{
 		public int WorkstationID {  get; set; }

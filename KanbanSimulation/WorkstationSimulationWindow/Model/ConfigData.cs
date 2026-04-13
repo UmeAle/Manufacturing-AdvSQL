@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 
 namespace WorkstationSimulationWindow.Model
 {
+	/*
+    * CLASS			: ConfigData
+    * DESCRIPTION	: Contains data on configuration settings from the configuration table
+    */
 	internal class ConfigData
 	{
 		public decimal TimeScale { get; set; }
