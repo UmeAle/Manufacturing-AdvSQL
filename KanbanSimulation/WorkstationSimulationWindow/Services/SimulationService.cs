@@ -13,6 +13,7 @@ namespace WorkstationSimulationWindow.Services
 		private const int SECONDS_IN_MILLISECONDS = 1000;
 		private string connectionString;
 		private SimulationData data;
+		private bool isRunning = false;
 
 		public SimulationService(string connectionString, ConfigData configData)
 		{
@@ -29,21 +30,30 @@ namespace WorkstationSimulationWindow.Services
 			return workstations;
 		}
 
-		public async Task RunSimulation(int workstationID, string experienceLevel)
+		public async Task RunSimulationLoop(int workstationID, string experienceLevel)
 		{
-			ConfigData configData = await data.GetConfigData();
+			isRunning = true;
+
+			while (isRunning)
+			{
+				bool canAssemble = await data.CanAssembleLamp(workstationID);
+
+				if (!canAssemble)
+				{
+					await Task.Delay(250);
+					continue;
+				}
+
+
+				ConfigData configData = await data.GetConfigData();
 
 			int baseAssemblyTime = GetWorkerAssemblyTime(experienceLevel, configData);
 			int finalAssemblyTime = ApplyVariance(baseAssemblyTime, configData.AssemblyVariancePercent);
 
-			int lampsAssembled = 0;
+			Thread.Sleep(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale);
 
-			while (lampsAssembled < configData.OrderQuantity)
-			{
-				Thread.Sleep(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale);
-
-				string lampStatus = CreateLampStatus(experienceLevel, configData);
-			}
+			string lampStatus = CreateLampStatus(experienceLevel, configData);
+			await data.ProcessLampAssembly(workstationID, finalAssemblyTime, experienceLevel, lampStatus);
 		}
 
 		/*

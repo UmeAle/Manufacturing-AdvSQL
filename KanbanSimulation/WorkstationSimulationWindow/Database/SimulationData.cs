@@ -186,6 +186,28 @@ namespace WorkstationSimulationWindow.Database
 			}
 		}
 
+		public async Task<bool> CanAssembleLamp(int workstationID)
+		{
+			using (SqlConnection conn = new SqlConnection(connectionString))
+			{
+				await conn.OpenAsync();
+
+				string query = @"SELECT COUNT(*)
+                         FROM Bin
+                         WHERE WorkstationID = @WorkstationID
+                         AND CurrentCount > 0";
+
+				using (SqlCommand cmd = new SqlCommand(query, conn))
+				{
+					cmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+
+					int availableBins = Convert.ToInt32(await cmd.ExecuteScalarAsync());
+
+					return availableBins == 6;
+				}
+			}
+		}
+
 		/*
         * FUNCTION	    : InsertNewLamp
         * DESCRIPTION	: Inserts the record of a newly assembled lamp.
