@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlTypes;
 using System.Linq;
 using System.Net.Http.Headers;
@@ -13,6 +14,7 @@ namespace WorkstationSimulationWindow.Database
 	internal class SimulationData
 	{
 		private string connectionString;
+		private const int PRESET_BIN_AMOUNT = 6;
 
 		public SimulationData(string connectionString)
 		{
@@ -144,6 +146,60 @@ namespace WorkstationSimulationWindow.Database
 			}
 
 			return workstations;
+		}
+
+		/*
+		* FUNCTION      : UpdateParts
+		* DESCRIPTION   : Validates that the workstation has enough available parts
+		*                 to assemble one lamp, then consumes one part from each bin.
+		*                 This method uses the existing connection and transaction
+		*                 from the full lamp assembly process.
+		* PARAMETERS    : int workstationID              : Workstation identifier
+		*                 SqlConnection conn             : Existing open SQL connection
+		*                 SqlTransaction transaction     : Existing SQL transaction
+		*
+		* RETURNS       : NONE
+		*/
+		private async Task UpdateParts(int workstationID, SqlConnection conn, SqlTransaction transaction)
+		{
+			try
+			{
+				string binQuery = @"SELECT COUNT(*)
+                            FROM Bin
+                            WHERE WorkstationID = @WorkstationID
+                            AND CurrentCount > 0";
+
+				using (SqlCommand checkCmd = new SqlCommand(binQuery, conn, transaction))
+				{
+					checkCmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+
+					int availableBins = Convert.ToInt32(await checkCmd.ExecuteScalarAsync());
+
+					if (availableBins < PRESET_BIN_AMOUNT)
+					{
+						throw new Exception(
+							$"Workstation ID '{workstationID}' does not have enough part bins to assemble a lamp.");
+					}
+				}
+
+				using (SqlCommand consumeCmd = new SqlCommand("sp_ConsumePartFromBin", conn, transaction))
+				{
+					consumeCmd.CommandType = CommandType.StoredProcedure;
+					consumeCmd.Parameters.AddWithValue("@WorkstationID", workstationID);
+
+					int rowsAffected = await consumeCmd.ExecuteNonQueryAsync();
+
+					if (rowsAffected != PRESET_BIN_AMOUNT)
+					{
+						throw new Exception(
+							$"Expected to update {PRESET_BIN_AMOUNT} bins for Workstation ID '{workstationID}', but {rowsAffected} rows were updated.");
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new Exception($"Error updating parts for Workstation ID '{workstationID}'.", ex);
+			}
 		}
 	}
 }

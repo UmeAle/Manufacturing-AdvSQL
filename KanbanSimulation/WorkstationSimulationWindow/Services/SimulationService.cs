@@ -31,8 +31,6 @@ namespace WorkstationSimulationWindow.Services
 
 		public async Task RunSimulation(string workstationID, string experienceLevel)
 		{
-			// Add start status message?
-
 			ConfigData configData = await data.GetConfigData();
 
 			int baseAssemblyTime = GetWorkerAssemblyTime(experienceLevel, configData);
@@ -42,7 +40,6 @@ namespace WorkstationSimulationWindow.Services
 
 			while (lampsAssembled < configData.OrderQuantity)
 			{
-				// Add message to status bar here?
 				Thread.Sleep(finalAssemblyTime * SECONDS_IN_MILLISECONDS * configData.TimeScale); 
 			}
 		}
